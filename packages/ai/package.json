@@ -1,0 +1,22 @@
+{
+  "name": "@meetai/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./prompts": "./src/prompts/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@meetai/core": "workspace:*",
+    "@meetai/proxy": "workspace:*",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@meetai/tsconfig": "workspace:*",
+    "typescript": "^5"
+  }
+}

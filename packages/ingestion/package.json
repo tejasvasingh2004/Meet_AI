@@ -1,0 +1,21 @@
+{
+  "name": "@meetai/ingestion",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@meetai/core": "workspace:*",
+    "@t3-oss/env-core": "^0.13.11",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@meetai/tsconfig": "workspace:*",
+    "typescript": "^5"
+  }
+}
