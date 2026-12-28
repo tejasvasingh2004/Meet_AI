@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/*
+ * White paper on a grey desk. Two colours carry meaning and are used for
+ * nothing else: carbon-copy blue is what can be clicked, marker yellow is what
+ * was cited.
+ */
+:root {
+  --desk: #e9ecf0;
+  --paper: #ffffff;
+  --ink: #17202a;
+  --soft: #54616f;
+  --rule: #d3d9e0;
+  --carbon: #3a3fa8;
+  --carbon-wash: #ecedfb;
+  --marker: #ffe873;
+  --decision: #1b7449;
+  --blocker: #b3362b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #12161b;
+    --paper: #1b2128;
+    --ink: #e6eaee;
+    --soft: #9ba7b4;
+    --rule: #303a45;
+    --carbon: #a9b0ff;
+    --carbon-wash: #262b4a;
+    --marker: #6b5b00;
+    --decision: #6fd3a0;
+    --blocker: #ff9c8f;
+  }
+}
+
+@theme inline {
+  --color-desk: var(--desk);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-rule: var(--rule);
+  --color-carbon: var(--carbon);
+  --color-carbon-wash: var(--carbon-wash);
+  --color-marker: var(--marker);
+  --color-decision: var(--decision);
+  --color-blocker: var(--blocker);
+  --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+}
+
+@layer base {
+  /* Source Sans runs small. */
+  html {
+    font-size: 106.25%;
+  }
+  body {
+    @apply bg-desk font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--carbon);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* A receipt is torn off at the bottom. */
+@utility receipt {
+  --tooth: 7px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--tooth)) 100%;
+}

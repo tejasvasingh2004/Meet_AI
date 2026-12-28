@@ -4,13 +4,26 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@meetai/core": "workspace:*"
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^6.0.0",
+    "@fontsource-variable/source-sans-3": "^5",
+    "@meetai/core": "workspace:*",
+    "@tanstack/react-query": "^5",
+    "react": "^19",
+    "react-dom": "^19"
   },
   "devDependencies": {
     "@meetai/tsconfig": "workspace:*",
-    "typescript": "^5"
+    "@tailwindcss/vite": "^4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vite": "^8"
   }
 }

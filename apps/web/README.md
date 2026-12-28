@@ -7,21 +7,39 @@ imports `@meetai/core` **type-only** for the request/response shapes and never
 imports server code — importing a service function directly is how a monorepo
 turns into a distributed monolith.
 
-## Layout today
+## What it does
+
+Questions and meetings on the left, one meeting on the right. An answer is
+shown with its receipts: the claim each statement rests on and the words that
+were said. Following one marks those lines in the transcript, and the answer
+stays where it is. On a narrow screen the two sides take turns.
+
+## Layout
 
 ```
 src/
-  api.ts    one typed function per endpoint (stubs)
+  api.ts          one typed function per endpoint; the only place that calls fetch
+  place.ts        every view as an address, down to single transcript lines
+  navigation.tsx  the same, tied to the browser
+  ownProject.ts   the visitor's own project, remembered in their browser
+  text.ts         records into words: groups of claims, dates, citations
+  App.tsx         the frame
+  components/     ask box, answers, meeting list, meeting, transcript, paste form
+test/             the pure parts: addresses and wording
 ```
 
-Scaffold the app in place when you start:
+React, Vite, Tailwind and TanStack Query, as the product spec suggests. There
+is no router library: there are four kinds of address.
+
+## Running
 
 ```bash
-bun create vite apps/web --template react-ts   # keep package.json's name and the @meetai/core dep
+bun run dev:api                      # in one terminal, from the repo root
+bun run dev:web                      # in another; hands /api on to the API
+bun run --filter @meetai/web build   # into dist/, which the API then serves itself
 ```
 
-then add Tailwind and TanStack Query. Keep `src/api.ts` as the single module
-that talks to the backend; pages call it, never `fetch` directly.
+`API_URL` points the development server at an API somewhere else.
 
 ## Contracts
 
@@ -30,23 +48,16 @@ that talks to the backend; pages call it, never `fetch` directly.
   change goes to core by PR, not to a local type.
 - Ids and dates are strings. Render, do not parse, unless a component needs
   a `Date`.
+- Progress is only ever what the job reports. Nothing here estimates it.
 
-## Pages for the review demo (kickoff, Sep 2026)
+## Not built yet
 
-1. Upload + meeting list + transcript view + processing state (poll
-   `getJob` until `completed`/`failed`).
-2. Q&A: ask, show the answer, list the claims it used, expand each claim to
-   the transcript lines underneath (`AskResponse.evidence` has them; no
-   second call).
-3. Commitments ledger and "what changed" per meeting.
+The commitments ledger, the timeline and "what changed". Their endpoints answer
+501 until project memory derives something.
 
 ## What this app must not do
 
 - Call the model proxy directly. Everything goes through `apps/api`.
 - Import from any `packages/*` other than `@meetai/core` (types only).
-
-## First task
-
-Until the API serves real data, build against fake JSON shaped by the
-contract schemas — `Project`, `Meeting`, `AskResponse` etc. are zod schemas,
-so `Schema.parse(fixture)` tells you immediately if the fake data drifts.
+- Load anything from another host. The API's content security policy forbids it,
+  which is why the fonts are bundled.

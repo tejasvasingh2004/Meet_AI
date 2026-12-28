@@ -3,52 +3,57 @@
  * @meetai/core/src/contracts/api.ts, typed against the contract. Everything
  * else in this app is UI over these calls. Never call the model proxy from
  * here.
- *
- * Stubs. Implement with `fetch` against `import.meta.env.VITE_API_URL` once
- * the Vite app is scaffolded (see README).
  */
 
 import type {
   AskRequest,
   AskResponse,
-  Commitment,
   CreateProjectRequest,
+  ErrorResponse,
   Id,
   MeetingDetailResponse,
+  MeetingSummary,
   ProcessingJob,
   Project,
-  StateChange,
-  TimelineEntry,
+  SettingsResponse,
   UploadMeetingRequest,
   UploadMeetingResponse,
 } from "@meetai/core";
 
-const notImplemented = (what: string) => new Error(`not implemented: apps/web api.${what}`);
+/** A request that did not work, with a message that can be shown as it is. */
+export class ApiError extends Error {
+  constructor(
+    /** 0 when there was no answer at all. */
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
 
-export async function createProject(_body: CreateProjectRequest): Promise<Project> {
-  throw notImplemented("createProject");
+async function call<T>(method: "GET" | "POST" | "DELETE", path: string, body?: unknown): Promise<T> {
+  const init: RequestInit = { method };
+  if (body !== undefined) Object.assign(init, { body: JSON.stringify(body), headers: { "content-type": "application/json" } });
+  const response = await fetch(`/api${path}`, init).catch(() => {
+    throw new ApiError(0, "The server cannot be reached. Check your connection, then try again.");
+  });
+  const data: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = (data as Partial<ErrorResponse> | null)?.error?.message;
+    throw new ApiError(response.status, message ?? `The server answered with an error (${response.status}).`);
+  }
+  return data as T;
 }
-export async function getProject(_id: Id): Promise<Project> {
-  throw notImplemented("getProject");
-}
-export async function uploadMeeting(_projectId: Id, _body: UploadMeetingRequest): Promise<UploadMeetingResponse> {
-  throw notImplemented("uploadMeeting");
-}
-export async function getMeeting(_id: Id): Promise<MeetingDetailResponse> {
-  throw notImplemented("getMeeting");
-}
-export async function getJob(_id: Id): Promise<ProcessingJob> {
-  throw notImplemented("getJob");
-}
-export async function listCommitments(_projectId: Id): Promise<Commitment[]> {
-  throw notImplemented("listCommitments");
-}
-export async function getTimeline(_projectId: Id): Promise<TimelineEntry[]> {
-  throw notImplemented("getTimeline");
-}
-export async function getChanges(_meetingId: Id): Promise<StateChange[]> {
-  throw notImplemented("getChanges");
-}
-export async function ask(_projectId: Id, _body: AskRequest): Promise<AskResponse> {
-  throw notImplemented("ask");
-}
+
+const at = (id: Id) => encodeURIComponent(id);
+
+export const getSettings = () => call<SettingsResponse>("GET", "/settings");
+export const createProject = (body: CreateProjectRequest) => call<Project>("POST", "/projects", body);
+export const listMeetings = (projectId: Id) => call<MeetingSummary[]>("GET", `/projects/${at(projectId)}/meetings`);
+export const uploadMeeting = (projectId: Id, body: UploadMeetingRequest) =>
+  call<UploadMeetingResponse>("POST", `/projects/${at(projectId)}/meetings`, body);
+export const getMeeting = (id: Id) => call<MeetingDetailResponse>("GET", `/meetings/${at(id)}`);
+export const deleteMeeting = (id: Id) => call<null>("DELETE", `/meetings/${at(id)}`);
+export const retryJob = (id: Id) => call<ProcessingJob>("POST", `/jobs/${at(id)}/retry`);
+export const ask = (projectId: Id, body: AskRequest) => call<AskResponse>("POST", `/projects/${at(projectId)}/ask`, body);
