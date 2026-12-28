@@ -7,6 +7,7 @@
     "evals/*"
   ],
   "scripts": {
+    "demo": "bun scripts/demo.ts",
     "dev:api": "bun run --filter @meetai/api dev",
     "dev:proxy": "bun run --filter @meetai/proxy dev",
     "dev:web": "bun run --filter @meetai/web dev",
@@ -14,7 +15,7 @@
     "eval:retrieval": "bun run --filter @meetai/evals-retrieval eval",
     "eval:answers": "bun run --filter @meetai/evals-retrieval eval:answers",
     "test": "bun test",
-    "typecheck": "bun run --filter '*' typecheck"
+    "typecheck": "bun run --filter '*' typecheck && tsc -p scripts"
   },
   "packageManager": "bun@1.1.38",
   "devDependencies": {
