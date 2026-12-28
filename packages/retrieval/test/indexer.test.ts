@@ -89,6 +89,22 @@ describe("PropositionIndexer", () => {
     expect((await index.getMany(["p1"]))[0]?.text).toBe("second wording");
   });
 
+  test("a claim that has not changed is not embedded again", async () => {
+    const embedder = new FakeEmbedder();
+    const index = new FakeIndex();
+    const indexer = new PropositionIndexer(embedder, index);
+    // A database keeps confidence in single precision, and hands back the nearest one.
+    const [same, reworded, retyped] = ["same", "reworded", "retyped"].map((id) => proposition({ id, confidence: 0.95 }));
+    await indexer.index([same!, reworded!, retyped!]);
+    for (const record of index.records.values()) record.metadata = { ...record.metadata, confidence: Math.fround(0.95) };
+
+    await indexer.index([same!, { ...reworded!, text: "Another wording" }, { ...retyped!, type: "risk" }, proposition({ id: "new" })]);
+    expect(index.upserts[1]?.map((r) => r.id)).toEqual(["reworded", "retyped", "new"]);
+
+    await indexer.index([same!]);
+    expect(embedder.calls).toHaveLength(2);
+  });
+
   test("throws, without writing, when the embedder returns the wrong number of vectors", async () => {
     const short: Embedder = { model: "fake-embedder", dimensions: 8, embed: async () => [] };
     const index = new FakeIndex();

@@ -4,7 +4,8 @@
  * wrong reason — and store the vector keyed by proposition id.
  *
  * Idempotent on id: indexing the same proposition twice replaces, never
- * duplicates. Where the vectors live is this package's choice and nobody
+ * duplicates, and one that has not changed is left alone, so indexing a whole
+ * meeting again costs a lookup rather than its embeddings. Where the vectors live is this package's choice and nobody
  * else's: the indexer sees `VectorIndex` and nothing behind it. Today that is
  * Postgres + pgvector (see `store/types.ts`), and the text goes in beside the
  * vector because the keyword leg of search is computed there too.
@@ -28,6 +29,18 @@ function metadataFor(p: Proposition): IndexMetadata {
   };
 }
 
+/** Confidence is stored in single precision, so it does not come back digit for digit. */
+function sameMetadata(a: IndexMetadata, b: IndexMetadata): boolean {
+  return (
+    a.type === b.type &&
+    a.speaker === b.speaker &&
+    a.meetingId === b.meetingId &&
+    a.windowIndex === b.windowIndex &&
+    a.extractedAt === b.extractedAt &&
+    Math.fround(a.confidence) === Math.fround(b.confidence)
+  );
+}
+
 export class PropositionIndexer implements Indexer {
   readonly #embedder: Embedder;
   readonly #index: VectorIndex;
@@ -49,7 +62,8 @@ export class PropositionIndexer implements Indexer {
     if (usable.length === 0) return;
 
     for (let i = 0; i < usable.length; i += BATCH_SIZE) {
-      const batch = usable.slice(i, i + BATCH_SIZE);
+      const batch = await this.#changed(usable.slice(i, i + BATCH_SIZE));
+      if (batch.length === 0) continue;
       const texts = batch.map((p) => p.text.trim());
       const vectors = await this.#embedder.embed(texts, "document");
       if (vectors.length !== batch.length) {
@@ -67,6 +81,15 @@ export class PropositionIndexer implements Indexer {
         })),
       );
     }
+  }
+
+  /** Those the index does not hold yet, or holds in another form. */
+  async #changed(batch: Proposition[]): Promise<Proposition[]> {
+    const held = new Map((await this.#index.getMany(batch.map((p) => p.id))).map((record) => [record.id, record]));
+    return batch.filter((p) => {
+      const record = held.get(p.id);
+      return !record || record.text !== p.text.trim() || !sameMetadata(record.metadata, metadataFor(p));
+    });
   }
 
   async remove(propositionIds: Id[]): Promise<void> {
