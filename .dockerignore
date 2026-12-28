@@ -1,0 +1,12 @@
+# Secrets and local settings never go into an image.
+**/.env
+**/.env.*
+!**/.env.example
+.claude
+**/CLAUDE.md
+
+.git
+**/node_modules
+**/dist
+**/out
+docs
