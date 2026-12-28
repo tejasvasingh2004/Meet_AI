@@ -5,7 +5,7 @@ scenario series **ES2002** (meetings ES2002a–d): one four-person design team
 working on a new TV remote control across a kickoff, functional design,
 conceptual design and detailed design meeting.
 
-- Source: AMI Meeting Corpus, manual annotations release 1.6.2,
+- Source: AMI Meeting Corpus, manual annotations release 1.7 (the archive is named 1.6.2),
   <https://groups.inf.ed.ac.uk/ami/>
 - Licence: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/),
   as stated in the archive's `LICENCE.txt`.
