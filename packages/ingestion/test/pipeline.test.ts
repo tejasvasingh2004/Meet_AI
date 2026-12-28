@@ -158,6 +158,13 @@ describe("processMeeting", () => {
     expect(new Set([...claims.values()].map((p) => p.extractorVersion))).toEqual(new Set(["model-a/v1"]));
   });
 
+  test("credits nobody with a claim when the model names a speaker the meeting does not have", async () => {
+    await processMeeting(deps((r) => [claimFor(r), { ...claimFor(r), speaker: "Laura" }]), "j1");
+    expect([...claims.values()].map((p) => p.speaker)).toEqual(["Ana", null, "Ana", null, "Ana", null]);
+    // The line it came from is still found.
+    expect([...claims.values()].at(-1)!.evidence.lineIndexes).toEqual([2]);
+  });
+
   test("asks a window a second time before giving up on it", async () => {
     let failures = 1;
     await processMeeting(

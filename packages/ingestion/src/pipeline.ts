@@ -16,6 +16,7 @@
  */
 
 import type {
+  ExtractedProposition,
   Extractor,
   ExtractionResult,
   ExtractionRequest,
@@ -75,7 +76,7 @@ export async function processMeeting(deps: PipelineDeps, jobId: Id): Promise<voi
       });
       const extractedAt = new Date().toISOString();
       await propositions.saveMany(
-        claims.map((claim) => ({
+        claims.map((claim) => withKnownSpeaker(claim, meeting.participants)).map((claim) => ({
           ...claim,
           meetingId: meeting.id,
           windowIndex: window.index,
@@ -101,6 +102,15 @@ export async function processMeeting(deps: PipelineDeps, jobId: Id): Promise<voi
     // `stage` is left where it was: that is what says where the job failed.
     await jobs.update(jobId, { status: "failed", error: error instanceof Error ? error.message : String(error) });
   }
+}
+
+/**
+ * The model sometimes names somebody who is only talked about, or uses a first
+ * name where the transcript has a role. A claim must not be credited to a
+ * person the meeting did not have; its evidence still shows who was speaking.
+ */
+function withKnownSpeaker(claim: ExtractedProposition, participants: readonly string[]): ExtractedProposition {
+  return claim.speaker === null || participants.includes(claim.speaker) ? claim : { ...claim, speaker: null };
 }
 
 async function extractWithRetry(extractor: Extractor, request: ExtractionRequest): Promise<ExtractionResult> {
