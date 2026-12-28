@@ -23,6 +23,7 @@ conversion and is the exact record of it:
 - Each transcriber segment becomes one line; its words are kept verbatim and
   joined with punctuation attached.
 - Laughter, gap and disfluency markers are dropped.
+- Letters that are spelled out, `T_V_` in the corpus, are written `TV`.
 - Consecutive segments by the same speaker less than two seconds apart are
   joined into one line.
 - Speakers are named by their scenario role (Project Manager, Industrial

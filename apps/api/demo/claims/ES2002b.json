@@ -73,7 +73,7 @@
       "id": "ES2002b.w1.p0"
     },
     {
-      "text": "Remote control should only control T_V_ (TV).",
+      "text": "Remote control should only control TV (TV).",
       "type": "requirement",
       "speaker": "Project Manager",
       "confidence": 0.8,
@@ -676,7 +676,7 @@
       "id": "ES2002b.w15.p0"
     },
     {
-      "text": "Additional functionality can be added based on user interface requirements (e.g., voice recognition with microphone and V_R_ component).",
+      "text": "Additional functionality can be added based on user interface requirements (e.g., voice recognition with microphone and VR component).",
       "type": "ownership",
       "speaker": "Industrial Designer",
       "confidence": 0.75,
@@ -746,7 +746,7 @@
       "id": "ES2002b.w16.p0"
     },
     {
-      "text": "The project should focus on T_V_ based on the new requirement spec.",
+      "text": "The project should focus on TV based on the new requirement spec.",
       "type": "decision",
       "speaker": "Project Manager",
       "confidence": 0.9,

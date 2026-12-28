@@ -494,7 +494,7 @@
       "id": "ES2002d.w4.p0"
     },
     {
-      "text": "There is a third interface option with two components including an L_C_ display and push buttons on a single curved sheet of rubber.",
+      "text": "There is a third interface option with two components including an LC display and push buttons on a single curved sheet of rubber.",
       "type": "status",
       "speaker": "UI Designer",
       "confidence": 0.85,
@@ -532,7 +532,7 @@
       "id": "ES2002d.w4.p2"
     },
     {
-      "text": "The L_C_D_ panel will be removed from the remote control.",
+      "text": "The LCD panel will be removed from the remote control.",
       "type": "decision",
       "speaker": "Project Manager",
       "confidence": 0.9,
@@ -603,7 +603,7 @@
       "id": "ES2002d.w5.p3"
     },
     {
-      "text": "The remote control will use normal colored buttons instead of L_C_D_, with one button having an embedded T_V_ indicator.",
+      "text": "The remote control will use normal colored buttons instead of LCD, with one button having an embedded TV indicator.",
       "type": "decision",
       "speaker": "Project Manager",
       "confidence": 0.9,
@@ -637,7 +637,7 @@
       "id": "ES2002d.w6.p1"
     },
     {
-      "text": "The remote control will have an embedded T_V_ indicator showing what you're doing.",
+      "text": "The remote control will have an embedded TV indicator showing what you're doing.",
       "type": "decision",
       "speaker": "Project Manager",
       "confidence": 0.9,

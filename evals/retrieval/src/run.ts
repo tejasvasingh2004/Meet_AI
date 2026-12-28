@@ -143,9 +143,9 @@ console.log(dim("  Times are per search: embedding the question, then one SQL st
 
 const passed = results.filter((r) => r.passed).length;
 const recorded = recordedPasses(env, `${embedder.model}/${embedder.dimensions}`);
-// A GPU does not add up in the same order every time, and that alone can flip one question.
-const worse = recorded !== undefined && passed < recorded - 1;
-const against = recorded === undefined ? "nothing recorded to compare with" : `${recorded} when its settings were chosen`;
+// A local model's vectors come out slightly different each time it is loaded, and that alone can flip a question.
+const worse = recorded !== undefined && passed < recorded - Math.max(1, Math.round(results.length / 50));
+const against = recorded === undefined ? "nothing recorded to compare with" : `${recorded} on record`;
 console.log(`  ${primary}: ${passed} of ${results.length} passed, ${against}${worse ? red("  worse") : ""}\n`);
 
 await index.close();

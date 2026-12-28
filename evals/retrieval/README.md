@@ -23,10 +23,11 @@ The per-query lines are printed for the `hybrid` run (or the single mode asked
 for), each hit tagged with the leg that found it — `v`, `k`, or `vk` — and the
 comparison table follows.
 
-It exits with an error when hybrid search passes fewer questions than it did
-when its settings were chosen; `src/sets.ts` holds those numbers, by embedding
-model. One question fewer is let through, because a GPU can flip one by itself.
-A run that asks something else, or with other settings, is not compared.
+It exits with an error when hybrid search passes fewer questions than are on
+record for the embedding model, in `src/sets.ts`. One question in fifty is let
+through, and always one: a local model's vectors come out slightly different each
+time it is loaded. A run that asks something else, or with other settings, is not
+compared.
 
 The index is a real Postgres, the same code the API runs: a run against a
 throwaway stand-in would report numbers nobody else can reproduce. It lives in a

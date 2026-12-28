@@ -52,6 +52,9 @@ function decodeEntities(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
+/** The corpus writes letters that are spoken one by one as `T_V_` and `D_V_D_`. Nobody reads or searches for that. */
+export const joinLetters = (text: string) => text.replace(/(?<![A-Za-z0-9])(?:[A-Z]_)+/g, (letters) => letters.replaceAll("_", ""));
+
 /** Every element in a words file, in order; only `<w>` carries text, the rest are kept so id ranges resolve. */
 function readWords(path: string): { order: string[]; words: Map<string, Word> } {
   const xml = readFileSync(path, "latin1");
@@ -61,7 +64,7 @@ function readWords(path: string): { order: string[]; words: Map<string, Word> } 
     const id = ATTR("nite:id").exec(m[2]!)?.[1];
     if (!id) continue;
     order.push(id);
-    if (m[1] === "w") words.set(id, { id, text: decodeEntities(m[3] ?? ""), punc: /punc="true"/.test(m[2]!) });
+    if (m[1] === "w") words.set(id, { id, text: joinLetters(decodeEntities(m[3] ?? "")), punc: /punc="true"/.test(m[2]!) });
   }
   return { order, words };
 }

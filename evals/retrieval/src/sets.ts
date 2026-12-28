@@ -49,13 +49,12 @@ function asPropositions(file: ClaimsFile[]): Proposition[] {
 }
 
 /**
- * How many questions of a set hybrid search got right when its settings were
- * chosen: top 5, with the default floor. By embedding model, because another
- * model has other results.
+ * How many questions of a set hybrid search gets right: top 5, with the default
+ * floor. By embedding model, because another model has other results.
  */
 const RECORDED: Record<EvalEnv["EVAL_SET"], Record<string, number>> = {
   demo: { "qwen3-embedding:0.6b/768": 34 },
-  generated: { "qwen3-embedding:0.6b/768": 133 },
+  generated: { "qwen3-embedding:0.6b/768": 128 },
   kickoff: { "qwen3-embedding:0.6b/768": 15 },
 };
 

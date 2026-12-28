@@ -1,6 +1,6 @@
-Project Manager [13:00 2004-12-13]: Okay we all all set? Right. Well this is the uh final detailed design meeting. Um we're gonna discuss the look and feel design, the user interface design, and we're gonna evaluate the product. And the end result of this meeting has to be a decision on the details of this remote control, like absolute final decision, um and then I'm gonna have to specify the final design in the final report. So um just from from last time to recap, we said we were gonna have a snowman shaped remote control with no L_C_D_ display, no need for talk-back, it was hopefully gonna be kinetic power and battery uh with rubber buttons, maybe backlighting the buttons with some internal L_E_D_s to shine through the casing, um hopefully a jog-dial, and incorporating the slogan somewhere as well. Anything I've missed? Okay um so uh if you want to present your prototype go ahead.
+Project Manager [13:00 2004-12-13]: Okay we all all set? Right. Well this is the uh final detailed design meeting. Um we're gonna discuss the look and feel design, the user interface design, and we're gonna evaluate the product. And the end result of this meeting has to be a decision on the details of this remote control, like absolute final decision, um and then I'm gonna have to specify the final design in the final report. So um just from from last time to recap, we said we were gonna have a snowman shaped remote control with no LCD display, no need for talk-back, it was hopefully gonna be kinetic power and battery uh with rubber buttons, maybe backlighting the buttons with some internal LEDs to shine through the casing, um hopefully a jog-dial, and incorporating the slogan somewhere as well. Anything I've missed? Okay um so uh if you want to present your prototype go ahead.
 Industrial Designer [13:00 2004-12-13]: No.
-UI Designer [13:01 2004-12-13]: Uh-oh. This is it? Um, there are a few changes we've made. Um, well look at the expense sheet, and uh it turned to be quite a lot expensive to have open up and have lots of buttons and stuff inside, so instead we've um this is gonna be an L_C_D_ screen, um just a a very very basic one, very small um with access to the menu through the the scroll wheel and uh confirm
+UI Designer [13:01 2004-12-13]: Uh-oh. This is it? Um, there are a few changes we've made. Um, well look at the expense sheet, and uh it turned to be quite a lot expensive to have open up and have lots of buttons and stuff inside, so instead we've um this is gonna be an LCD screen, um just a a very very basic one, very small um with access to the menu through the the scroll wheel and uh confirm
 Industrial Designer [13:01 2004-12-13]: Ninja Homer, made in Japan.
 Project Manager [13:01 2004-12-13]: Okay.
 Project Manager [13:01 2004-12-13]: Mm.
@@ -9,16 +9,16 @@ UI Designer [13:01 2004-12-13]: um button. Uh, apart from that, it's just pretty
 Marketing Expert [13:01 2004-12-13]: Mm 'kay.
 Industrial Designer [13:01 2004-12-13]: And there isn't uh d it doesn't open up to the advanced functions? So the advanced functions are still hidden from you, but they're hidden in the sense that um they're not in use.
 Marketing Expert [13:01 2004-12-13]: Where are they?
-Industrial Designer [13:01 2004-12-13]: Um they're in the L_C_D_ panel and the jog-dial? Okay 'cause
+Industrial Designer [13:01 2004-12-13]: Um they're in the LCD panel and the jog-dial? Okay 'cause
 Marketing Expert [13:01 2004-12-13]: Ah, right. Great.
 Project Manager [13:01 2004-12-13]: So w what kind of thing uh is gonna be
-Industrial Designer [13:01 2004-12-13]: The L_C_D_ panel just displays um functionally what you're doing. If you're using an advanced function right, like um c brightness, contrast, whatever, it will just say You know it's like it only has four columns, it's a very simple L_C_D_ like, whereas many the minimum amount we need that the user will automatically know like this is brightness or this is contrast.
+Industrial Designer [13:01 2004-12-13]: The LCD panel just displays um functionally what you're doing. If you're using an advanced function right, like um c brightness, contrast, whatever, it will just say You know it's like it only has four columns, it's a very simple LCD like, whereas many the minimum amount we need that the user will automatically know like this is brightness or this is contrast.
 Marketing Expert [13:02 2004-12-13]: Right.
 Marketing Expert [13:02 2004-12-13]: Okay.
 Marketing Expert [13:02 2004-12-13]: Right.
 Project Manager [13:02 2004-12-13]: Mm-hmm. Okay cool.
 Marketing Expert [13:02 2004-12-13]: Right, 'kay.
-Industrial Designer [13:02 2004-12-13]: It might even be one, a bit more complex L_C_D_ panel with pictures like maybe the sun or the, you know, the the symbols of the various functions.
+Industrial Designer [13:02 2004-12-13]: It might even be one, a bit more complex LCD panel with pictures like maybe the sun or the, you know, the the symbols of the various functions.
 Marketing Expert [13:02 2004-12-13]: Okay.
 Marketing Expert [13:02 2004-12-13]: Mm-hmm, and what is this here?
 Project Manager [13:02 2004-12-13]: Oh right okay. Cool.
@@ -54,7 +54,7 @@ UI Designer [13:03 2004-12-13]: Well I'm We're gonna have again the the sort of 
 Marketing Expert [13:04 2004-12-13]: Right.
 UI Designer [13:04 2004-12-13]: Um
 Project Manager [13:04 2004-12-13]: Okay so just could you just list all the things that it does s so I can write them in the report.
-UI Designer [13:04 2004-12-13]: But um this button um, because it's red it's sort of very prominent, we're gonna use it as uh it can be the power button if you hold it for maybe two seconds it'll send a stand-by signal. Um apart from that it's gonna be used as a confirm button for the L_C_D_ screen and you use this as a jog-dial.
+UI Designer [13:04 2004-12-13]: But um this button um, because it's red it's sort of very prominent, we're gonna use it as uh it can be the power button if you hold it for maybe two seconds it'll send a stand-by signal. Um apart from that it's gonna be used as a confirm button for the LCD screen and you use this as a jog-dial.
 Industrial Designer [13:04 2004-12-13]: Excuse me.
 Project Manager [13:04 2004-12-13]: Mm-hmm.
 Industrial Designer [13:04 2004-12-13]: Sure.
@@ -78,7 +78,7 @@ Marketing Expert [13:04 2004-12-13]: Sure.
 Marketing Expert [13:04 2004-12-13]: Three and a half.
 UI Designer [13:04 2004-12-13]: Um you can skip straight to a channel using these buttons.
 Project Manager [13:04 2004-12-13]: Okay.
-UI Designer [13:05 2004-12-13]: Um, were gonna have the volume control here, but um because we've got the the L_C_D_ and the jog-dial we just thought we'd um use that as the volume.
+UI Designer [13:05 2004-12-13]: Um, were gonna have the volume control here, but um because we've got the the LCD and the jog-dial we just thought we'd um use that as the volume.
 Project Manager [13:05 2004-12-13]: Okay jog-dial for volume.
 Project Manager [13:05 2004-12-13]: And what else do you do with the jog-dial?
 Marketing Expert [13:05 2004-12-13]: Mm-hmm.
@@ -87,11 +87,11 @@ Project Manager [13:05 2004-12-13]: Contrast, brightness, yeah, and anything els
 UI Designer [13:05 2004-12-13]: Um yeah.
 UI Designer [13:05 2004-12-13]: Um just whatever else we wanted to include as the advanced functions, um we didn't actually go through and specify the
 Project Manager [13:05 2004-12-13]: Well of the designers what are they?
-UI Designer [13:05 2004-12-13]: Uh what can a T_V_ do?
+UI Designer [13:05 2004-12-13]: Uh what can a TV do?
 Industrial Designer [13:05 2004-12-13]: Okay things like um brightness, contrast, um maybe tuning the channels.
 Project Manager [13:05 2004-12-13]: Uh-huh.
 Project Manager [13:05 2004-12-13]: Okay channel tuning. That's a good one.
-Industrial Designer [13:05 2004-12-13]: Um. What else? Um the various inputs. Are you having a V_C_R_, are you having you know which input do you have?
+Industrial Designer [13:05 2004-12-13]: Um. What else? Um the various inputs. Are you having a VCR, are you having you know which input do you have?
 Marketing Expert [13:05 2004-12-13]: Mm-hmm, mm-hmm.
 Project Manager [13:05 2004-12-13]: Okay auxiliary inputs.
 Marketing Expert [13:05 2004-12-13]: Mm-hmm, probably colour or sharpness.
@@ -136,7 +136,7 @@ Project Manager [13:07 2004-12-13]: Just one colour, okay.
 Industrial Designer [13:08 2004-12-13]: 'Cause the case unit itself, the rest of our components go on top of it.
 Project Manager [13:08 2004-12-13]: Okay so interface-wise, is it this third option we have, the two of them there?
 Marketing Expert [13:08 2004-12-13]: Mm.
-Industrial Designer [13:08 2004-12-13]: Yes. One and the L_C_ display.
+Industrial Designer [13:08 2004-12-13]: Yes. One and the LC display.
 Project Manager [13:08 2004-12-13]: Okay and then buttons, we have what, two colours?
 Industrial Designer [13:08 2004-12-13]: How many
 UI Designer [13:08 2004-12-13]: Um we have um got some push buttons as well.
@@ -166,16 +166,16 @@ Marketing Expert [13:09 2004-12-13]: Two point three? Four point three no?
 UI Designer [13:09 2004-12-13]: Well we could take out ones by making it single curved, just fill in those bits.
 Project Manager [13:09 2004-12-13]: Yeah.
 Marketing Expert [13:09 2004-12-13]: And then where is the
-Industrial Designer [13:09 2004-12-13]: How much would that save us? That will only save you one. The other thing could be that um you could take away the L_C_D_ panel and the advanced chip together, um because when you
+Industrial Designer [13:09 2004-12-13]: How much would that save us? That will only save you one. The other thing could be that um you could take away the LCD panel and the advanced chip together, um because when you
 Project Manager [13:09 2004-12-13]: How much would that save us? One.
 UI Designer [13:09 2004-12-13]: That is one.
-Industrial Designer [13:09 2004-12-13]: do something on the T_V_, the T_V_ responds and reacts as well, so the user could be looking at the T_V_ and pushing his thing so we may not need to so when we scroll we need just some way to get the T_V_ to respond, which I think is a technically doable thing so
+Industrial Designer [13:09 2004-12-13]: do something on the TV, the TV responds and reacts as well, so the user could be looking at the TV and pushing his thing so we may not need to so when we scroll we need just some way to get the TV to respond, which I think is a technically doable thing so
 Marketing Expert [13:09 2004-12-13]: Mm-hmm.
 UI Designer [13:09 2004-12-13]: That's fair enough, yeah.
 Marketing Expert [13:09 2004-12-13]: Mm-hmm. Mm-hmm.
 Project Manager [13:10 2004-12-13]: Okay so
 Marketing Expert [13:10 2004-12-13]: Mm-hmm. Mm-hmm.
-Project Manager [13:10 2004-12-13]: So w what's our reviewed suggestion? Um take away the L_C_ display?
+Project Manager [13:10 2004-12-13]: So w what's our reviewed suggestion? Um take away the LC display?
 Industrial Designer [13:10 2004-12-13]: Yep.
 Industrial Designer [13:10 2004-12-13]: And the advanced chip goes away as well.
 Marketing Expert [13:10 2004-12-13]: Mm-hmm.
@@ -226,7 +226,7 @@ Industrial Designer [13:12 2004-12-13]: Yeah.
 Project Manager [13:12 2004-12-13]: Yeah that's a good idea. Just one?
 Project Manager [13:12 2004-12-13]: Does that mean that one button has a special form or
 UI Designer [13:12 2004-12-13]: I think there's just one button so handy.
-Project Manager [13:12 2004-12-13]: Yeah okay. Well well there we go. So I'm just gonna have to redraw this now. So we're not gonna have the L_C_D_ anymore, and we'll just gonna have an on t on the T_V_ it'll show you what you're doing, which I think is fair enough, and so this is gonna be one big thing here.
+Project Manager [13:12 2004-12-13]: Yeah okay. Well well there we go. So I'm just gonna have to redraw this now. So we're not gonna have the LCD anymore, and we'll just gonna have an on t on the TV it'll show you what you're doing, which I think is fair enough, and so this is gonna be one big thing here.
 Project Manager [13:12 2004-12-13]: Um.
 Marketing Expert [13:12 2004-12-13]: Was the goal in your in your prototype design that it be as low profile as possible?
 Industrial Designer [13:12 2004-12-13]: What do you mean by profile?
@@ -235,7 +235,7 @@ Marketing Expert [13:12 2004-12-13]: Sort of flat as possible.
 Industrial Designer [13:12 2004-12-13]: No.
 UI Designer [13:12 2004-12-13]: You see I envision it as being um quite deep sort of deep enough to be comfy to hold in your hands rather than being wide and flat.
 Marketing Expert [13:12 2004-12-13]: Yeah. Yeah that's what I was thinking, to Sure, okay.
-Industrial Designer [13:12 2004-12-13]: We didn't have enough Play-Doh to make it three D_.
+Industrial Designer [13:12 2004-12-13]: We didn't have enough Play-Doh to make it three D.
 Marketing Expert [13:12 2004-12-13]: Yeah alright yeah fair enough. Okay, just thought I'd ask.
 Industrial Designer [13:12 2004-12-13]: So there's one more dimension to the thing which we need to to add, and you might want to add in the report, length, width, and height.
 Marketing Expert [13:12 2004-12-13]: Mm-hmm.
@@ -412,7 +412,7 @@ Industrial Designer [13:22 2004-12-13]: 'Kay I'm I'm listening I'm just trying t
 Project Manager [13:22 2004-12-13]: Oh right, okay.
 Industrial Designer [13:22 2004-12-13]: Just in case you're wondering, why is he still playing with the Play-Doh?
 Marketing Expert [13:22 2004-12-13]: Huh.
-Industrial Designer [13:23 2004-12-13]: Just about right L_E_G_O_ Lego.
+Industrial Designer [13:23 2004-12-13]: Just about right LEGO Lego.
 UI Designer [13:23 2004-12-13]: My leg.
 Project Manager [13:23 2004-12-13]: Right, okay. Um well do you wanna um just individually say what you think about about these four points and or not those four points, my four points, sorry, forgotten that. You got a different uh
 Marketing Expert [13:23 2004-12-13]: Yep.
@@ -662,7 +662,7 @@ Industrial Designer [13:38 2004-12-13]: It's helpful to the creative process. Um
 Marketing Expert [13:38 2004-12-13]: Huh.
 Project Manager [13:38 2004-12-13]: Okay.
 Marketing Expert [13:38 2004-12-13]: Yep. Taste.
-Industrial Designer [13:39 2004-12-13]: dimension as well. I think that that's very helpful because it it starts to pop up, whereas on a piece of paper, on a computer, on a board, um even with a three D_ graphic thing it still, it requires a lot of yeah tangible, that's a nice word. It becomes tangible.
+Industrial Designer [13:39 2004-12-13]: dimension as well. I think that that's very helpful because it it starts to pop up, whereas on a piece of paper, on a computer, on a board, um even with a three D graphic thing it still, it requires a lot of yeah tangible, that's a nice word. It becomes tangible.
 Marketing Expert [13:39 2004-12-13]: Yeah.
 Project Manager [13:39 2004-12-13]: Yeah.
 Project Manager [13:39 2004-12-13]: Yeah.

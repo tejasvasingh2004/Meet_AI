@@ -8,7 +8,7 @@ Project Manager [11:00 2004-12-13]: Okay. Okay we all ready to go? Well how um o
 Industrial Designer [11:00 2004-12-13]: Yep.
 Project Manager [11:00 2004-12-13]: I'll just just recap on the minutes from the last meeting. And we uh decided on
 Industrial Designer [11:00 2004-12-13]: Yep.
-Project Manager [11:00 2004-12-13]: decided on our our target group being fifteen to thirty five, and we decided that it was gonna be non-rechargeable battery-powered, that we're gonna group our audio-visual and other functions into into those categories, um. And I told you guys about the three new requirements about ignoring teletext, ignoring everything except the T_V_, and trying to incorporate the the uh corporate colour and slogan.
+Project Manager [11:00 2004-12-13]: decided on our our target group being fifteen to thirty five, and we decided that it was gonna be non-rechargeable battery-powered, that we're gonna group our audio-visual and other functions into into those categories, um. And I told you guys about the three new requirements about ignoring teletext, ignoring everything except the TV, and trying to incorporate the the uh corporate colour and slogan.
 Marketing Expert [11:00 2004-12-13]: Mm-hmm.
 Project Manager [11:00 2004-12-13]: Um so that was the last meeting. Is there anything have I forgotten anything?
 Industrial Designer [11:01 2004-12-13]: Mm-hmm. No.
@@ -22,7 +22,7 @@ Project Manager [11:01 2004-12-13]: Screwed in quite tightly.
 Project Manager [11:01 2004-12-13]: Uh what did uh how did we leave it with speech recognition now? We did we say we were gonna try maybe incorporate it but we hadn't made a definite decision on that? Right. Oh I should also point out that um the you know the kind of final objective of this meeting is to reach a decision on the concepts of the product. So um that's kind of the end result hopefully.
 Industrial Designer [11:01 2004-12-13]: Mm-hmm.
 Marketing Expert [11:02 2004-12-13]: Okay.
-Marketing Expert [11:02 2004-12-13]: Okay. Um alright so c is it function F_ eight?
+Marketing Expert [11:02 2004-12-13]: Okay. Um alright so c is it function F eight?
 Project Manager [11:02 2004-12-13]: Uh-huh. Hopefully appear in a wee second.
 Marketing Expert [11:02 2004-12-13]: Hmm. Come on. I think it's working.
 Project Manager [11:02 2004-12-13]: Up there we go.
@@ -66,7 +66,7 @@ Project Manager [11:09 2004-12-13]: uh plug yours in then?
 UI Designer [11:10 2004-12-13]: Is it working?
 Project Manager [11:10 2004-12-13]: Mm.
 Project Manager [11:10 2004-12-13]: Not quite.
-Marketing Expert [11:10 2004-12-13]: Did you press F_ eight?
+Marketing Expert [11:10 2004-12-13]: Did you press F eight?
 Industrial Designer [11:10 2004-12-13]: It's probably not sending. Yeah.
 Project Manager [11:10 2004-12-13]: Oh something coming now, yeah.
 Industrial Designer [11:10 2004-12-13]: Yep, there it is.
@@ -75,7 +75,7 @@ UI Designer [11:11 2004-12-13]: And so think of this concept. Um to research it 
 Project Manager [11:11 2004-12-13]: Mm.
 UI Designer [11:11 2004-12-13]: Um what I found from the research is that most the current controls are just basically big bricks with loads of buttons all over them. Um they're not very attractive to look at, and they're not very comfortable to hold, they're I just hold 'em like big bricks, and they're very easily lost. Um they tend to be very dark colours, so if there are shadowy places down the side of couches you can't really see them.
 Project Manager [11:12 2004-12-13]: Mm-hmm.
-UI Designer [11:12 2004-12-13]: Um the the controls themselves tend to use a very inconsistent colour scheme. Um for instance, the stand-by button isn't always red, uh it really should be. It's uh something the user then uh identify with. This is a red switch off, that's how it should be. Um I'm not sure if there's any other examples of that, but something to look out for. Um there's a problem that I've I've got couple of preferences for the the end control um I get 'em with the the red colour button for stand-by and s the other examples of that um The buttons should be large. They shouldn't be tiny little things like you get on some mobile phones. They should be easy to press, very comfortable. Um one of the examples given on the homepage was um there's an up and down volume button but both of them have a V_ on them, so the up volume button looks like it should be a down volume button, that's kinda confusing. Um should avoid s things like that. Um if the the corporate colour scheme allows it we should have a very bright colour so that it can be easily identified anywhere.
+UI Designer [11:12 2004-12-13]: Um the the controls themselves tend to use a very inconsistent colour scheme. Um for instance, the stand-by button isn't always red, uh it really should be. It's uh something the user then uh identify with. This is a red switch off, that's how it should be. Um I'm not sure if there's any other examples of that, but something to look out for. Um there's a problem that I've I've got couple of preferences for the the end control um I get 'em with the the red colour button for stand-by and s the other examples of that um The buttons should be large. They shouldn't be tiny little things like you get on some mobile phones. They should be easy to press, very comfortable. Um one of the examples given on the homepage was um there's an up and down volume button but both of them have a V on them, so the up volume button looks like it should be a down volume button, that's kinda confusing. Um should avoid s things like that. Um if the the corporate colour scheme allows it we should have a very bright colour so that it can be easily identified anywhere.
 Project Manager [11:12 2004-12-13]: Mm-hmm.
 Project Manager [11:13 2004-12-13]: Okay.
 UI Designer [11:13 2004-12-13]: Um obviously trying trying to avoid being tacky there, but it could um tie-in very easily with your your lime and lemon idea.
@@ -127,7 +127,7 @@ UI Designer [11:17 2004-12-13]: Right.
 Industrial Designer [11:17 2004-12-13]: Um it said it could talk to you, but it never said anything about being able to listen. I it said something about a sensor but never clarified that. So maybe if you well I could see the other email that they sent you, um 'cause they got back to me with like different requirements, or different offerings of what components availa
 Marketing Expert [11:17 2004-12-13]: Mm.
 Project Manager [11:17 2004-12-13]: Hmm.
-Industrial Designer [11:17 2004-12-13]: Okay so your basic components are buttons, okay and you have a wheel available, like a mouse scroll wheel, okay there's an L_C_D_ display, um I think these are quite standard things.
+Industrial Designer [11:17 2004-12-13]: Okay so your basic components are buttons, okay and you have a wheel available, like a mouse scroll wheel, okay there's an LCD display, um I think these are quite standard things.
 UI Designer [11:17 2004-12-13]: Right.
 Project Manager [11:17 2004-12-13]: Mm.
 Marketing Expert [11:17 2004-12-13]: Mm-hmm.
@@ -173,7 +173,7 @@ Project Manager [11:20 2004-12-13]: Mm-hmm.
 Industrial Designer [11:20 2004-12-13]: Um and the other thing is from a production point of view um the less components we use and the simpler the components means you reduce your cost and you increase your profit. Um and also the time to market and the complexity of developing designing and debugging it um so. Um okay let me just go back and talk about some of the restrictions. Um
 Project Manager [11:20 2004-12-13]: Mm-hmm.
 Marketing Expert [11:21 2004-12-13]: Mm-hmm mm-hmm mm-hmm. Mm-hmm.
-Industrial Designer [11:21 2004-12-13]: The user interface restrictions basically means that if you use more complicated features, like the buttons are standard okay, the L_C_D_ panel and the scroll wheel you need more complicated logic. Um the case okay with a rubber case you can't have the solar panels. Okay with the titanium case, let me just check that um, titanium case can't be curved, it has to be square.
+Industrial Designer [11:21 2004-12-13]: The user interface restrictions basically means that if you use more complicated features, like the buttons are standard okay, the LCD panel and the scroll wheel you need more complicated logic. Um the case okay with a rubber case you can't have the solar panels. Okay with the titanium case, let me just check that um, titanium case can't be curved, it has to be square.
 Project Manager [11:21 2004-12-13]: Mm.
 Project Manager [11:21 2004-12-13]: Okay.
 Industrial Designer [11:21 2004-12-13]: Okay um there's no restriction on the plastic, and it can't be curved on the wood. So that's again, I don't think you can use them in a combination, um especially the titanium I I suspect they're very fixed to a particular need. So um mixing them may not be a good idea um yep. That's it.
@@ -184,7 +184,7 @@ Project Manager [11:21 2004-12-13]: Okay. Right can I
 Marketing Expert [11:21 2004-12-13]: Uh question on can I ask a question?
 Project Manager [11:22 2004-12-13]: Yeah well yeah it's just I'm quite keen to get the discussion going with the time we've left so but yeah you c ask away.
 Marketing Expert [11:22 2004-12-13]: Okay. Can we uh power a light in this? Can we get a strong enough battery to power a light?
-Industrial Designer [11:22 2004-12-13]: Um I think we could because the L_C_D_ panel requires power, and the L_C_D_ is a form of a light so that
+Industrial Designer [11:22 2004-12-13]: Um I think we could because the LCD panel requires power, and the LCD is a form of a light so that
 Marketing Expert [11:22 2004-12-13]: Okay.
 Project Manager [11:22 2004-12-13]: Mm.
 Marketing Expert [11:22 2004-12-13]: So maybe one of the things we can just try and include is a really good battery.
@@ -193,7 +193,7 @@ Marketing Expert [11:22 2004-12-13]: Well I mean I'm thinking it might be That f
 Project Manager [11:22 2004-12-13]: Uh-huh.
 Project Manager [11:22 2004-12-13]: Yeah.
 Industrial Designer [11:22 2004-12-13]: Are you thinking are you thinking of of a light in the sense of um a light light, or a light in the sense of it glows kind of you know Frankenstein, it's alive.
-Marketing Expert [11:22 2004-12-13]: Illuminate the buttons. Yeah it glows. Well m I'm thinking along the lines of you're you're in the dark watching a D_V_D_ and you um you find the thing in the dark and you go like this, and that's what everybody does. Oh where's the volume button in the dark, and uh y you just touch it, or you just pick it up, and it lights up or something.
+Marketing Expert [11:22 2004-12-13]: Illuminate the buttons. Yeah it glows. Well m I'm thinking along the lines of you're you're in the dark watching a DVD and you um you find the thing in the dark and you go like this, and that's what everybody does. Oh where's the volume button in the dark, and uh y you just touch it, or you just pick it up, and it lights up or something.
 Industrial Designer [11:22 2004-12-13]: Okay.
 Project Manager [11:23 2004-12-13]: Yeah yeah yeah.
 Industrial Designer [11:23 2004-12-13]: Okay.
@@ -273,19 +273,19 @@ Project Manager [11:28 2004-12-13]: Uh-huh.
 Project Manager [11:28 2004-12-13]: Okay cool. Um and also I mean how are we going to incorporate the slogan in? The fact that it talks to you, I mean it might be quite cool if when you first start using it it says, what is it, putting fashion into electronics or something, I dunno. Or when you like or if you turn it off or something if it can speak if it could actually say the slogan it might be a bit more powerful than just having it written on it somewhere. I d I d any thoughts on that at all?
 UI Designer [11:29 2004-12-13]: I think that might scare me.
 UI Designer [11:29 2004-12-13]: I think that'd probably scare me. You turn it on your control possessed s.
-Project Manager [11:29 2004-12-13]: I know. Um unless an a I mean if you also would that work if we wanted to incorporate um an L_C_D_ display, where would we put that? Would we put that on the inside or
+Project Manager [11:29 2004-12-13]: I know. Um unless an a I mean if you also would that work if we wanted to incorporate um an LCD display, where would we put that? Would we put that on the inside or
 UI Designer [11:29 2004-12-13]: Um
-Industrial Designer [11:29 2004-12-13]: Do we need an L_C_D_ display? What what's the functionality of that?
+Industrial Designer [11:29 2004-12-13]: Do we need an LCD display? What what's the functionality of that?
 Project Manager [11:29 2004-12-13]: It's bound to increase the cost of it a lot, I would've thought.
-Industrial Designer [11:29 2004-12-13]: Yeah but the question is what are we using it what would we what would we achieve from it? Putting in lights is cheap but putting in an L_C_D_ panel just to make it glow is a bit of a
-Marketing Expert [11:29 2004-12-13]: What would it achieve? Well L_C_ well I'd when you used to mention the L_C_D_ I'd think I wonder what that would be about. And the th the thing I could see it helping with would be if it was somehow connected with um listings. So as you scroll through, 'cause we said we might have a jog dial, so as you scroll through your stations you can y it actually tells you what it is.
+Industrial Designer [11:29 2004-12-13]: Yeah but the question is what are we using it what would we what would we achieve from it? Putting in lights is cheap but putting in an LCD panel just to make it glow is a bit of a
+Marketing Expert [11:29 2004-12-13]: What would it achieve? Well LC well I'd when you used to mention the LCD I'd think I wonder what that would be about. And the th the thing I could see it helping with would be if it was somehow connected with um listings. So as you scroll through, 'cause we said we might have a jog dial, so as you scroll through your stations you can y it actually tells you what it is.
 Project Manager [11:29 2004-12-13]: Yeah.
 Industrial Designer [11:29 2004-12-13]: Mm-hmm.
 Industrial Designer [11:30 2004-12-13]: I think that will be a problem because we don't have an input device to get the listings into it, so um it's a bit nuts to get the Monday Tuesday Wednesday you know.
 Marketing Expert [11:30 2004-12-13]: Right, okay.
-Project Manager [11:30 2004-12-13]: Mm oh yeah that's true. Yeah. So so no need for an L_C_D_ display?
+Project Manager [11:30 2004-12-13]: Mm oh yeah that's true. Yeah. So so no need for an LCD display?
 Marketing Expert [11:30 2004-12-13]: Mm-hmm. Mm-hmm.
-Industrial Designer [11:30 2004-12-13]: Um I I'm not saying there's no need for an L_C_D_ display, but um it's what's what what would it tell the user, 'cause the L_C_D_ tends to be an output as uh as opposed to an input so um does the remote control need to talk back to the user? We have the option of the speaker as well the sa the same thing goes for the speaker, is there a need for the remote control to to talk back?
+Industrial Designer [11:30 2004-12-13]: Um I I'm not saying there's no need for an LCD display, but um it's what's what what would it tell the user, 'cause the LCD tends to be an output as uh as opposed to an input so um does the remote control need to talk back to the user? We have the option of the speaker as well the sa the same thing goes for the speaker, is there a need for the remote control to to talk back?
 Project Manager [11:30 2004-12-13]: I think that would make it very complex.
 Project Manager [11:30 2004-12-13]: Yeah. Yeah.
 Marketing Expert [11:30 2004-12-13]: Mm not real
@@ -294,7 +294,7 @@ Marketing Expert [11:30 2004-12-13]: Mm-hmm.
 UI Designer [11:30 2004-12-13]: Nah.
 Industrial Designer [11:30 2004-12-13]: Um
 Project Manager [11:30 2004-12-13]: I would say no need for a talk-back. Uh does anybody disagree with that?
-Industrial Designer [11:30 2004-12-13]: You could put a game on it. When the T_V_ dies you can play with the remote control.
+Industrial Designer [11:30 2004-12-13]: You could put a game on it. When the TV dies you can play with the remote control.
 Marketing Expert [11:30 2004-12-13]: No.
 Project Manager [11:30 2004-12-13]: No? Easy.
 Marketing Expert [11:30 2004-12-13]: Mm mm.

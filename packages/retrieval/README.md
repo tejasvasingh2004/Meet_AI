@@ -160,12 +160,12 @@ answer, and 6 questions that nothing in the meetings answers.
 
 | mode | hit@1 | hit@3 | recall@5 | MRR | unrelated questions rejected |
 | ---- | ----- | ----- | -------- | --- | ---------------------------- |
-| vector | 63.6% | 72.7% | 84.8% | 0.702 | 100% |
-| keyword | 42.4% | 57.6% | 60.6% | 0.503 | 100% |
-| hybrid | 51.5% | 75.8% | 84.8% | 0.637 | 100% |
+| vector | 63.6% | 72.7% | 81.8% | 0.694 | 100% |
+| keyword | 39.4% | 57.6% | 60.6% | 0.487 | 100% |
+| hybrid | 48.5% | 75.8% | 84.8% | 0.624 | 100% |
 
-A search takes 203 ms at the median and 259 ms at the 95th percentile. About
-180 ms of that is embedding the question; the SQL takes 8 ms.
+A search takes 181 ms at the median and 251 ms at the 95th percentile. Nearly all
+of that is embedding the question; the SQL takes 9 ms.
 
 ### What the eval changed
 
@@ -178,21 +178,22 @@ and leaving out words that many claims share, fixed that (recall@5, then MRR):
 
 | questions | vector alone | fused by rank | now |
 | --------- | ------------ | ------------- | --- |
-| sample meetings, labelled by hand (33) | 84.8%, 0.702 | 75.8%, 0.616 | 84.8%, 0.637 |
+| sample meetings, labelled by hand (33) | 81.8%, 0.694 | 75.8%, 0.598 | 84.8%, 0.624 |
 | kickoff, labelled by hand (15) | 100%, 0.806 | 100%, 0.806 | 100%, 0.828 |
-| generated, as typed in a search box (101) | 70.3%, 0.552 | 73.3%, 0.610 | 83.2%, 0.734 |
-| generated, in other words (101) | 46.5%, 0.313 | 40.6%, 0.245 | 48.5%, 0.297 |
+| generated, as typed in a search box (101) | 69.3%, 0.543 | 73.3%, 0.601 | 80.2%, 0.717 |
+| generated, in other words (101) | 47.5%, 0.321 | 41.6%, 0.258 | 46.5%, 0.298 |
 
 The problem showed up in the first row. The settings were then chosen on the
 generated questions and checked on the ones labelled by hand.
 
 What this does not show:
 
-- **Hybrid does not beat vectors on the sample meetings.** It finds as many
-  answers and puts the right claim first less often. Those questions avoid the
-  words of the claims on purpose. The keyword leg pays off when somebody types
-  the words, names and numbers they remember. The answering model reads the top
-  eight, so being among them matters more here than being first.
+- **Hybrid does not beat vectors when a question uses other words** than the
+  meetings did, as the first and the last row do on purpose. It finds one answer
+  more in one and one fewer in the other, and puts the right claim first less
+  often. The keyword leg pays off when somebody types the words, names and
+  numbers they remember. The answering model reads the top eight, so being among
+  them matters more here than being first.
 - **The floor is not proven.** It was chosen on the same six unrelated
   questions it rejects, and it lets both of the kickoff's through ("which cloud
   provider are we deploying to?" is close to what that meeting was about). A
