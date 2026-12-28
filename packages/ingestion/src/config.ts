@@ -42,6 +42,31 @@ export type Config = {
    * to start but gave every machine its own private corpus.
    */
   databaseUrl: string;
+  /**
+   * Cosine floor for search: a claim less similar to the question than this is
+   * not evidence. Belongs to the embedding model, so it is set with it.
+   */
+  minScore: number | undefined;
+  /**
+   * What one visitor, and all of them together, may cost. The model behind this
+   * is a small GPU or a free API quota, and the server has no accounts.
+   */
+  limits: {
+    transcriptChars: number;
+    questionChars: number;
+    uploadsPerHour: number;
+    uploadsPerDay: number;
+    asksPerMinute: number;
+    asksPerDay: number;
+  };
+  /**
+   * The header in which the reverse proxy in front of the server puts the
+   * visitor's address. Unset when there is none: a header anyone can send must
+   * not decide who is being counted.
+   */
+  clientIpHeader: string | undefined;
+  /** Shown beside the paste box: where pasted text is sent. Unset when it stays on the installation. */
+  pasteNotice: string | undefined;
 };
 
 function readEnv(runtimeEnv: Record<string, string | undefined>) {
@@ -62,6 +87,17 @@ function readEnv(runtimeEnv: Record<string, string | undefined>) {
       WINDOW_SECONDS: z.coerce.number().int().positive().default(150),
       /** Required: the index is a real Postgres, in development too. */
       DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "expected a postgres:// URL"),
+      SEARCH_MIN_SCORE: z.coerce.number().min(-1).max(1).optional(),
+      MAX_TRANSCRIPT_CHARS: z.coerce.number().int().positive().default(100_000),
+      MAX_QUESTION_CHARS: z.coerce.number().int().positive().default(500),
+      /** Per visitor. */
+      UPLOADS_PER_HOUR: z.coerce.number().int().positive().default(10),
+      ASKS_PER_MINUTE: z.coerce.number().int().positive().default(20),
+      /** For everyone together. */
+      UPLOADS_PER_DAY: z.coerce.number().int().positive().default(100),
+      ASKS_PER_DAY: z.coerce.number().int().positive().default(2000),
+      CLIENT_IP_HEADER: z.string().min(1).optional(),
+      PASTE_NOTICE: z.string().min(1).optional(),
     },
     runtimeEnv,
     // "" counts as "unset" so .env templates can leave values blank.
@@ -90,5 +126,16 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     embedder: embedderConfig(e),
     windowSeconds: e.WINDOW_SECONDS,
     databaseUrl: e.DATABASE_URL,
+    minScore: e.SEARCH_MIN_SCORE,
+    limits: {
+      transcriptChars: e.MAX_TRANSCRIPT_CHARS,
+      questionChars: e.MAX_QUESTION_CHARS,
+      uploadsPerHour: e.UPLOADS_PER_HOUR,
+      uploadsPerDay: e.UPLOADS_PER_DAY,
+      asksPerMinute: e.ASKS_PER_MINUTE,
+      asksPerDay: e.ASKS_PER_DAY,
+    },
+    clientIpHeader: e.CLIENT_IP_HEADER,
+    pasteNotice: e.PASTE_NOTICE,
   };
 }

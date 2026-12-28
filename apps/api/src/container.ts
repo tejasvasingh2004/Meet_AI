@@ -5,9 +5,8 @@
  * @meetai/memory from inside @meetai/ingestion, the import belongs here
  * instead.
  *
- * Wiring is real; most of the things being wired are stubs until their
- * owners fill them in. Opening the index is async (the embedded database
- * boots), which is why this is the one async step at startup.
+ * Project memory is the one part still a stand-in. Opening the database is
+ * async, which is why building the container is.
  */
 
 import { createAnswerer, createExtractor } from "@meetai/ai";
@@ -23,10 +22,12 @@ import type {
   PropositionStore,
   Searcher,
 } from "@meetai/core";
-import { loadConfig, type Config } from "@meetai/ingestion";
+import { loadConfig, processMeeting, type Config } from "@meetai/ingestion";
 import { InMemoryMemoryQueries, NoopProjectMemory, openPgStores } from "@meetai/memory";
 import { GeminiEmbedder, HttpEmbedder, HybridSearcher, openIndex, PropositionIndexer } from "@meetai/retrieval";
 import { QwenProxyClient } from "@meetai/proxy/client";
+import { JobRunner } from "./jobs.ts";
+import { Allowance, DAY, HOUR, MINUTE, RateLimiter } from "./limits.ts";
 
 export type Container = {
   config: Config;
@@ -40,7 +41,25 @@ export type Container = {
   answerer: Answerer;
   indexer: Indexer;
   searcher: Searcher;
+  /** Works through the processing jobs in the background. */
+  runner: JobRunner;
+  /** What visitors may still spend of the model's time. */
+  uploads: Allowance;
+  asks: Allowance;
 };
+
+/** Everything that is chosen; the rest of a container follows from it. */
+export type Parts = Omit<Container, "runner" | "uploads" | "asks">;
+
+export function assemble(parts: Parts): Container {
+  const { limits, windowSeconds } = parts.config;
+  return {
+    ...parts,
+    runner: new JobRunner((jobId) => processMeeting({ ...parts, windowSeconds }, jobId)),
+    uploads: new Allowance("uploads", new RateLimiter(limits.uploadsPerHour, HOUR), new RateLimiter(limits.uploadsPerDay, DAY)),
+    asks: new Allowance("questions", new RateLimiter(limits.asksPerMinute, MINUTE), new RateLimiter(limits.asksPerDay, DAY)),
+  };
+}
 
 export async function createContainer(): Promise<Container> {
   const config = loadConfig();
@@ -56,7 +75,7 @@ export async function createContainer(): Promise<Container> {
   });
   // The same server holds the records the index points at.
   const { projects, meetings, jobs, propositions } = await openPgStores(config.databaseUrl);
-  return {
+  return assemble({
     config,
     projects,
     meetings,
@@ -68,6 +87,6 @@ export async function createContainer(): Promise<Container> {
     extractor: createExtractor(proxy),
     answerer: createAnswerer(proxy),
     indexer: new PropositionIndexer(embedder, index),
-    searcher: new HybridSearcher(embedder, index),
-  };
+    searcher: new HybridSearcher(embedder, index, { minScore: config.minScore }),
+  });
 }

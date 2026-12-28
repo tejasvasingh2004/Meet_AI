@@ -12,31 +12,43 @@ one unit package.
 
 ```
 src/
-  index.ts       Bun.serve + error envelope (501 for unimplemented routes)
+  index.ts       the process: container, samples, unfinished jobs, Bun.serve
+  app.ts         request → response: /api goes to the routes, the rest is the web app
   routes.ts      one entry per endpoint in @meetai/core/src/contracts/api.ts; thin handlers
+  meetings.ts    adding, reading and deleting meetings; retrying a job
+  ask.ts         question → search → evidence → answer
+  seed.ts        puts the sample meetings into the database, if they are not there
+  jobs.ts        runs processing jobs one at a time, in the background
+  limits.ts      how much one visitor, and all of them together, may ask of the model
+  errors.ts      what a client is told when something fails
   container.ts   createContainer(): chooses implementations, hands them to each other
+demo/            the sample meetings, and the scripts that made them
+test/            the HTTP surface with in-memory stores and a scripted model
 ```
 
-No framework. `Bun.serve` and a 20-line matcher cover nine JSON endpoints.
+No framework. `Bun.serve` and a 20-line matcher cover a dozen JSON endpoints.
 If a real need for Express appears, add it and say why in
 `docs/architecture.md`.
 
 ## Endpoints
 
 See `@meetai/core/src/contracts/api.ts` — the request/response schemas are
-the contract with `apps/web`, and that file's header lists every route.
+the contract with `apps/web`, and that file's header lists every route. Three
+of them (commitments, timeline, changes) answer 501: they read what project
+memory derives, and nothing derives it yet.
+
+There are no accounts. A project's id is random and no route lists projects,
+so knowing the id is what gives access to its meetings.
 
 ## Configuration
 
 `.env` in this directory (never at the repo root — the proxy runs on a
-different machine). Keys are defined by `loadConfig` in `@meetai/ingestion`:
+different machine). `.env.example` explains each key; `loadConfig` in
+`@meetai/ingestion` defines them. The least that works:
 
 ```
-PORT=3000
 PROXY_BASE_URL=http://127.0.0.1:8000
-PROXY_API_KEY=
-EMBEDDER_BASE_URL=http://127.0.0.1:8100
-WINDOW_SECONDS=150
+EMBEDDER_BASE_URL=http://127.0.0.1:11434
 DATABASE_URL=postgres://localhost/meetai
 ```
 
@@ -49,20 +61,9 @@ development as anywhere else; there is no embedded fallback.
 - Contain a prompt, a SQL string, an embedding call, or a chunking loop.
 - Let the frontend reach the proxy. Everything goes through here.
 
-## First tasks
-
-1. `POST /projects/:id/meetings`: parse with `parseTranscript` (reject with
-   line numbers if `rejected` is non-empty), create the meeting and job
-   through the stores, start `processMeeting` in the background, return
-   `UploadMeetingResponse`.
-2. `GET /jobs/:id` and `GET /meetings/:id` — the two the frontend polls.
-3. `POST /projects/:id/ask`: `searcher.search` → hydrate hits via
-   `propositions.getMany` + `meetings.getLines` → `answerer.answer`.
-4. Deployment notes: where each process runs for the demo (proxy on the
-   Nitro, API + embedder on the Mac), how to start them, what to check.
-
 ## Running
 
 ```bash
 bun run dev:api       # from the repo root
+bun test apps/api     # no database, model or port needed
 ```

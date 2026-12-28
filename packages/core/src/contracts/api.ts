@@ -6,17 +6,25 @@
  *
  * Responses reuse the domain shapes directly — no parallel DTO layer to
  * drift. Routes are listed here as documentation; the API is the source of
- * truth for what is mounted.
+ * truth for what is mounted. Every path is under `/api`; anything else the
+ * server is asked for is the web app.
  *
- *   POST /projects                        CreateProjectRequest  → Project
- *   GET  /projects/:id                                          → Project
- *   POST /projects/:id/meetings           UploadMeetingRequest  → UploadMeetingResponse
- *   GET  /meetings/:id                                          → MeetingDetailResponse
- *   GET  /jobs/:id                                              → ProcessingJob
- *   GET  /projects/:id/commitments                              → Commitment[]
- *   GET  /projects/:id/timeline                                 → TimelineEntry[]
- *   GET  /meetings/:id/changes                                  → StateChange[]
- *   POST /projects/:id/ask                AskRequest            → AskResponse
+ *   GET    /settings                                              → SettingsResponse
+ *   POST   /projects                      CreateProjectRequest    → Project
+ *   GET    /projects/:id                                          → Project
+ *   GET    /projects/:id/meetings                                 → MeetingSummary[]
+ *   POST   /projects/:id/meetings         UploadMeetingRequest    → UploadMeetingResponse
+ *   GET    /meetings/:id                                          → MeetingDetailResponse
+ *   DELETE /meetings/:id                                          → null
+ *   GET    /jobs/:id                                              → ProcessingJob
+ *   POST   /jobs/:id/retry                                        → ProcessingJob
+ *   GET    /projects/:id/commitments                              → Commitment[]
+ *   GET    /projects/:id/timeline                                 → TimelineEntry[]
+ *   GET    /meetings/:id/changes                                  → StateChange[]
+ *   POST   /projects/:id/ask              AskRequest              → AskResponse
+ *
+ * There is no route that lists projects, on purpose: without accounts, the
+ * unguessable project id is what keeps one visitor's meetings from another.
  *
  * Errors: any non-2xx body is `ErrorResponse`.
  */
@@ -24,10 +32,30 @@
 import { z } from "zod";
 import { Answer, EvidenceBundle } from "../answer.ts";
 import { Meeting, ProcessingJob } from "../meeting.ts";
-import { IsoDate } from "../primitives.ts";
+import { Id, IsoDate } from "../primitives.ts";
 import { NewProject } from "../project.ts";
-import { Proposition } from "../proposition.ts";
+import { Proposition, PropositionType } from "../proposition.ts";
 import { TranscriptLine } from "../transcript.ts";
+import { SearchHit } from "./retrieval.ts";
+
+/** What the UI has to know about this installation before the first click. */
+export const SettingsResponse = z.object({
+  /** The read-only project holding the sample meetings; null when the server was started without them. */
+  sampleProjectId: Id.nullable(),
+  /** Anything longer is refused. */
+  limits: z.object({ transcriptChars: z.number().int().positive(), questionChars: z.number().int().positive() }),
+  /** Where pasted text goes, to be shown beside the paste box. Null when it does not leave the installation. */
+  pasteNotice: z.string().min(1).nullable(),
+});
+export type SettingsResponse = z.infer<typeof SettingsResponse>;
+
+export const MeetingSummary = z.object({
+  meeting: Meeting,
+  job: ProcessingJob.nullable(),
+  /** Claims extracted, by kind. A kind with none is absent. */
+  claimCounts: z.partialRecord(PropositionType, z.number().int().positive()),
+});
+export type MeetingSummary = z.infer<typeof MeetingSummary>;
 
 export const CreateProjectRequest = NewProject;
 export type CreateProjectRequest = z.infer<typeof CreateProjectRequest>;
@@ -55,7 +83,9 @@ export const MeetingDetailResponse = z.object({
 export type MeetingDetailResponse = z.infer<typeof MeetingDetailResponse>;
 
 export const AskRequest = z.object({
-  question: z.string().min(1),
+  question: z.string().trim().min(1),
+  /** Ask about this meeting only. Absent: every meeting in the project. */
+  meetingId: Id.optional(),
 });
 export type AskRequest = z.infer<typeof AskRequest>;
 
@@ -63,6 +93,10 @@ export const AskResponse = z.object({
   answer: Answer,
   /** Every bundle the answer was allowed to cite, so the UI can expand any citation without a second call. */
   evidence: z.array(EvidenceBundle),
+  /** How search ranked that evidence, and which leg found each piece. */
+  hits: z.array(SearchHit),
+  /** Measured on the server for this request. */
+  timing: z.object({ searchMs: z.number().nonnegative(), answerMs: z.number().nonnegative() }),
 });
 export type AskResponse = z.infer<typeof AskResponse>;
 

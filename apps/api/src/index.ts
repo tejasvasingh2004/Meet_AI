@@ -1,37 +1,36 @@
 /**
- * Process entry: build the container, serve the routes. Bun's built-in
- * server is enough for nine JSON endpoints; add a framework only if a real
+ * Process entry: build the container, make sure the samples are there, pick up
+ * the jobs a previous process left, serve. Bun's built-in server is enough for
+ * a dozen JSON endpoints and a folder of files; add a framework only if a real
  * need appears (middleware for auth, say), and justify it in
  * docs/architecture.md.
  */
 
-import type { ErrorResponse } from "@meetai/core";
+import { join } from "node:path";
+import { createApp } from "./app.ts";
 import { createContainer } from "./container.ts";
-import { matchRoute, NotImplemented } from "./routes.ts";
+import { seedSamples } from "./seed.ts";
+
+const WEB_DIR = join(import.meta.dir, "..", "..", "web", "dist");
 
 const container = await createContainer();
+const { port, clientIpHeader, limits } = container.config;
 
-function error(status: number, code: string, message: string): Response {
-  const body: ErrorResponse = { error: { code, message } };
-  return Response.json(body, { status });
-}
+console.log(`${await seedSamples(container)} sample meetings ready`);
+const unfinished = await container.runner.resume(container.jobs);
+if (unfinished > 0) console.log(`continuing ${unfinished} unfinished job${unfinished === 1 ? "" : "s"}`);
 
-Bun.serve({
-  port: container.config.port,
-  async fetch(req) {
-    const url = new URL(req.url);
-    const match = matchRoute(req.method, url.pathname);
-    if (!match) return error(404, "not_found", `${req.method} ${url.pathname}`);
-    try {
-      const body = req.method === "POST" ? await req.json().catch(() => null) : undefined;
-      const result = await match.route.handle(container, match.params, body);
-      return Response.json(result);
-    } catch (err) {
-      if (err instanceof NotImplemented) return error(501, "not_implemented", err.message);
-      if (err instanceof Error && err.name === "ZodError") return error(400, "invalid_request", err.message);
-      return error(500, "internal", err instanceof Error ? err.message : String(err));
-    }
+const app = await createApp(container, WEB_DIR);
+const server = Bun.serve({
+  port,
+  // An answer is written while the connection waits, and a local model takes its time. The default is 10 s.
+  idleTimeout: 255,
+  // UTF-8 takes up to four bytes a character, and JSON escapes add to that; past this it is no transcript.
+  maxRequestBodySize: Math.max(1_000_000, limits.transcriptChars * 8),
+  fetch(request, self) {
+    const forwarded = clientIpHeader && request.headers.get(clientIpHeader);
+    return app(request, forwarded || self.requestIP(request)?.address || "unknown");
   },
 });
 
-console.log(`@meetai/api listening on :${container.config.port}`);
+console.log(`@meetai/api listening on ${server.url}`);
