@@ -72,7 +72,8 @@ export class OllamaSupervisor {
     const env: NodeJS.ProcessEnv = {
       ...inherited,
       OLLAMA_HOST: `${hostname}:${port || '11434'}`,
-      OLLAMA_CONTEXT_LENGTH: String(this.config.NUM_CTX),
+      // Requests to the served model carry NUM_CTX themselves, so this is about any other model on this Ollama.
+      OLLAMA_CONTEXT_LENGTH: inherited.OLLAMA_CONTEXT_LENGTH ?? String(this.config.NUM_CTX),
       OLLAMA_NUM_PARALLEL: String(this.config.MAX_PARALLEL),
       OLLAMA_KV_CACHE_TYPE: this.config.KV_CACHE_TYPE,
       OLLAMA_FLASH_ATTENTION: this.config.FLASH_ATTENTION ? '1' : '0',

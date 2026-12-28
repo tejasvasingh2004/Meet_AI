@@ -12,7 +12,7 @@
  * JSON, `runTools()` for a tool-calling loop that ends in plain text, and
  * `runToolsUntil()` for a loop that ends by calling a designated "final" tool
  * (for when the answer itself must be schema-shaped but the model also needs
- * other tools along the way — response_format can't be combined with tools).
+ * other tools along the way).
  */
 
 import type {

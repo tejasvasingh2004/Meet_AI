@@ -120,6 +120,7 @@ All settings are environment variables, validated at startup with [t3-env](https
 | `OLLAMA_BIN`              | `ollama`                 | Binary to spawn.                                                                                                                                  |
 | `OLLAMA_BASE_URL`         | `http://127.0.0.1:11434` | Where Ollama listens.                                                                                                                             |
 | `OLLAMA_MODELS`           | unset                    | Model directory for the child process.                                                                                                            |
+| `OLLAMA_CONTEXT_LENGTH`   | `NUM_CTX`                | Context window of any other model on this Ollama. An embedding model of short texts needs far less, and gives back the VRAM.                      |
 | `OLLAMA_START_TIMEOUT_MS` | `30000`                  | How long to wait for the child to answer.                                                                                                         |
 | `OLLAMA_PRELOAD`          | `true`                   | Load the model into VRAM at startup.                                                                                                              |
 | `MODEL`                   | `qwen3.5:4b`             | The single served model.                                                                                                                          |
