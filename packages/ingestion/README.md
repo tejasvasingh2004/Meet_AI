@@ -13,8 +13,10 @@ decide what a proposition is, how entities are resolved, or how search works.
 ```
 src/
   windows.ts     windowBySpeakingTime(): lines → TranscriptWindow[]   (working code, moved from the eval harness)
-  pipeline.ts    processMeeting(): parse → window → extract → persist → memory → index   (stub)
-  config.ts      loadConfig(): the API process's env                                    (stub)
+  pipeline.ts    processMeeting(): parse → window → extract → persist → memory → index
+  evidence.ts    linkEvidence(): which lines of its window a claim rests on
+  config.ts      loadConfig(): the API process's env
+test/            bun test — no server, no model
 ```
 
 Transcript *parsing* is not here: `parseTranscript` lives in `@meetai/core`
@@ -38,14 +40,25 @@ line numbers.
 - Know the database. Stores are interfaces; the API passes implementations.
 - Contain a prompt.
 
+## The processing job
+
+Claims are saved after every window, not at the end: a one-hour meeting is
+many minutes of GPU time, and a crash in window 20 must not cost the first 19.
+A retried job skips windows that already hold claims from the same extractor
+version, and saving a window replaces it, so a retry cannot duplicate anything.
+A window gets two attempts; then the job stops as `failed`, with the stage and
+window it failed in, and `processMeeting` returns rather than throws.
+
+The extractor says which window a claim came from, not which line.
+`linkEvidence` narrows that to at most three lines by shared content words,
+weighted by how rare each word is in the window, preferring the claim's own
+speaker. When nothing matches it cites the whole window: a wide citation is
+honest, a wrong one is not.
+
 ## First tasks
 
-1. `processMeeting`: implement the stage loop against the interfaces with
-   in-memory stores from `@meetai/memory`, so the whole flow runs end to end
-   before any database exists. Idempotency per meeting is part of "done".
-2. `loadConfig` with zod; `apps/api/.env.example` documenting every key.
-3. Decide the job runner. For the prototype an in-process queue (one meeting
+1. Decide the job runner. For the prototype an in-process queue (one meeting
    at a time — the GPU serves two requests concurrently at most) is enough;
    BullMQ/Redis only if a second API instance ever exists.
-4. Deployment: the proxy already runs on the Nitro; the API + embedding
+2. Deployment: the proxy already runs on the Nitro; the API + embedding
    service run on the Mac for the demo. Write it down in `apps/api/README.md`.

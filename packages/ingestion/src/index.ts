@@ -7,6 +7,7 @@
 
 export { windowBySpeakingTime } from "./windows.ts";
 export type { WindowOptions } from "./windows.ts";
+export { linkEvidence } from "./evidence.ts";
 export { processMeeting } from "./pipeline.ts";
 export type { PipelineDeps } from "./pipeline.ts";
 export { loadConfig } from "./config.ts";
