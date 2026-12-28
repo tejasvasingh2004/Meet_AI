@@ -25,8 +25,15 @@ export type Config = {
   /** qwen-proxy, e.g. http://nitro.lan:8000. */
   proxyBaseUrl: string;
   proxyApiKey: string | undefined;
-  /** The embedding service (runs on the Mac in the prototype, not on the GPU laptop). */
-  embedderBaseUrl: string;
+  /**
+   * Who turns text into vectors. `http` is a self-hosted service and the
+   * default; `gemini` is for a deployment with no machine of its own to run one
+   * on. An explicit choice, never inferred from a key being present: the index
+   * belongs to one model, and switching means re-indexing.
+   */
+  embedder:
+    | { kind: "http"; baseUrl: string; model: string; dimensions: number }
+    | { kind: "gemini"; apiKey: string; model: string; dimensions: number };
   /** Extraction window target in seconds; see windows.ts. */
   windowSeconds: number;
   /**
@@ -44,7 +51,14 @@ function readEnv(runtimeEnv: Record<string, string | undefined>) {
       /** Required: there is no sensible default for someone else's machine. */
       PROXY_BASE_URL: z.url(),
       PROXY_API_KEY: z.string().min(1).optional(),
-      EMBEDDER_BASE_URL: z.url(),
+      EMBEDDER: z.enum(["http", "gemini"]).default("http"),
+      /** Required when EMBEDDER=http. */
+      EMBEDDER_BASE_URL: z.url().optional(),
+      /** Defaults depend on EMBEDDER; see DEFAULT_EMBED_MODEL. */
+      EMBED_MODEL: z.string().min(1).optional(),
+      EMBED_DIMENSIONS: z.coerce.number().int().positive().default(768),
+      /** Required when EMBEDDER=gemini. */
+      GEMINI_API_KEY: z.string().min(1).optional(),
       WINDOW_SECONDS: z.coerce.number().int().positive().default(150),
       /** Required: the index is a real Postgres, in development too. */
       DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "expected a postgres:// URL"),
@@ -55,13 +69,25 @@ function readEnv(runtimeEnv: Record<string, string | undefined>) {
   });
 }
 
+const DEFAULT_EMBED_MODEL = { http: "qwen3-embedding:0.6b", gemini: "gemini-embedding-001" } as const;
+
+function embedderConfig(e: ReturnType<typeof readEnv>): Config["embedder"] {
+  const shared = { model: e.EMBED_MODEL ?? DEFAULT_EMBED_MODEL[e.EMBEDDER], dimensions: e.EMBED_DIMENSIONS };
+  if (e.EMBEDDER === "gemini") {
+    if (!e.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is required when EMBEDDER=gemini");
+    return { kind: "gemini", apiKey: e.GEMINI_API_KEY, ...shared };
+  }
+  if (!e.EMBEDDER_BASE_URL) throw new Error("EMBEDDER_BASE_URL is required when EMBEDDER=http");
+  return { kind: "http", baseUrl: e.EMBEDDER_BASE_URL, ...shared };
+}
+
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
   const e = readEnv(env);
   return {
     port: e.PORT,
     proxyBaseUrl: e.PROXY_BASE_URL,
     proxyApiKey: e.PROXY_API_KEY,
-    embedderBaseUrl: e.EMBEDDER_BASE_URL,
+    embedder: embedderConfig(e),
     windowSeconds: e.WINDOW_SECONDS,
     databaseUrl: e.DATABASE_URL,
   };

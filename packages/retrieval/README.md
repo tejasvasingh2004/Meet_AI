@@ -17,16 +17,25 @@ src/
     types.ts           VectorIndex: the index as this package sees it (package-private contract)
     pg.ts              openIndex(): Postgres + pgvector. The schema, BM25, the hybrid query
     sql.ts             the one driver behind the SQL: Bun.sql
-  embedders/gemini.ts  GeminiEmbedder: works today, so the eval can run today
-  embedder.ts          HttpEmbedder: the local embedding service. Still a stub
+  embedders/gemini.ts  GeminiEmbedder: for a deployment with no machine to run a model on
+  embedder.ts          HttpEmbedder: a self-hosted service speaking POST /v1/embeddings (Ollama)
   indexer.ts           PropositionIndexer: claim text → vector, keyed by proposition id
   searcher.ts          HybridSearcher: query → ranked proposition ids
 test/                  bun test — needs TEST_DATABASE_URL; skips without one
 ```
 
-Working: the index, hybrid search, the Gemini embedder, measured by
-`evals/retrieval`. Stubbed: `HttpEmbedder` (the self-hosted service). Not
-started: query routing, reranking.
+Working: the index, hybrid search and both embedders, measured by
+`evals/retrieval`. Not started: query routing, reranking.
+
+The Postgres tests must actually be run: they skip without a server, and for
+a while that hid a real bug (`Bun.sql` rejects a bare JS array, so every
+filter failed; `arrayLiteral` in `sql.ts` is the fix). To run them:
+
+```bash
+docker run -d --name meetai-pg -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:55432:5432 pgvector/pgvector:pg17
+docker exec meetai-pg createdb -U postgres meetai_test
+TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55432/meetai_test bun test packages/retrieval
+```
 
 ```bash
 bun test                # from this directory or the repo root
@@ -141,12 +150,9 @@ before.
 1. Run `bun run eval:retrieval` with a key and put the three-mode table
    below. Every change after is judged against it.
 2. Tune `EVAL_MIN_SCORE` against the out-of-domain queries.
-3. Stand up the embedding service (with unit 1) and implement `HttpEmbedder`
-   against it, replacing Gemini. Same interface, so only the container
-   changes — but re-index: vectors from two models are not comparable.
-4. Query routing: structured questions ("who owns X") → `SearchFilters` on
+3. Query routing: structured questions ("who owns X") → `SearchFilters` on
    `type`/`speaker`; semantic → hybrid.
-5. Reranking, once step 1 gives a number to beat.
+4. Reranking, once step 1 gives a number to beat.
 
 ## Eval results
 

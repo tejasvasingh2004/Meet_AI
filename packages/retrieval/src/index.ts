@@ -4,7 +4,7 @@
  * proposition ids; never transcript text, never answers.
  */
 
-export { HttpEmbedder } from "./embedder.ts";
+export { HttpEmbedder, type HttpEmbedderOptions } from "./embedder.ts";
 export { GeminiEmbedder, type GeminiEmbedderOptions } from "./embedders/gemini.ts";
 export { PropositionIndexer } from "./indexer.ts";
 export { HybridSearcher, type HybridSearcherOptions } from "./searcher.ts";

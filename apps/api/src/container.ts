@@ -25,7 +25,7 @@ import type {
 } from "@meetai/core";
 import { loadConfig, type Config } from "@meetai/ingestion";
 import { InMemoryMemoryQueries, NoopProjectMemory, openPgStores } from "@meetai/memory";
-import { HttpEmbedder, HybridSearcher, openIndex, PropositionIndexer } from "@meetai/retrieval";
+import { GeminiEmbedder, HttpEmbedder, HybridSearcher, openIndex, PropositionIndexer } from "@meetai/retrieval";
 import { QwenProxyClient } from "@meetai/proxy/client";
 
 export type Container = {
@@ -45,8 +45,7 @@ export type Container = {
 export async function createContainer(): Promise<Container> {
   const config = loadConfig();
   const proxy = new QwenProxyClient({ baseUrl: config.proxyBaseUrl, apiKey: config.proxyApiKey });
-  // Model name and dimensions are retrieval's decision; placeholders until unit 4 picks one.
-  const embedder = new HttpEmbedder(config.embedderBaseUrl, "unchosen", 768);
+  const embedder = config.embedder.kind === "gemini" ? new GeminiEmbedder(config.embedder) : new HttpEmbedder(config.embedder);
   // The index is Postgres + pgvector at `DATABASE_URL`, in development too.
   // Opened here and nowhere else — everyone upstream only ever sees `Indexer`
   // and `Searcher`.
