@@ -295,6 +295,13 @@ describe("errors", () => {
     expect(response.body.error.message).not.toContain("10.0.0.7");
   });
 
+  test("a model that answers with something unusable is not reported as down", async () => {
+    const { projectId } = await processed();
+    answer = async () => { throw new QwenProxyError(502, "structured_output_invalid", "Model output did not match response_format after one retry"); };
+    const response = await call("POST", `/api/projects/${projectId}/ask`, { question: "When?" });
+    expect([response.status, response.body.error.code]).toEqual([502, "no_answer"]);
+  });
+
   test("anything unexpected gives nothing away", async () => {
     const { projectId } = await processed();
     answer = async () => { throw new Error("password=hunter2"); };

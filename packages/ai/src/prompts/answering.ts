@@ -6,6 +6,12 @@
  * sentence whose numbers do not hold up. The JSON shape is spelled out here as
  * well as in the schema on purpose; see "Structured output" in the proxy's
  * README for why the prompt has to carry it too.
+ *
+ * The order of the fields matters to a small model, which writes them from left
+ * to right without thinking first. Asked for the basis before the sentences, it
+ * had to say whether there is an answer before it had looked for one, and said
+ * "unknown" to half of the questions it could answer; and after the list of
+ * sentences it often started over instead of closing the object.
  */
 
 export const ANSWERING_PROMPT = `You answer questions about a team's meetings. You are given numbered evidence: claims recorded from the meetings, each with the transcript lines it came from. The evidence is all you know.
@@ -20,13 +26,13 @@ Rules:
 - When two pieces of evidence disagree, or a later meeting changed something, say so and give both.
 - Do not write evidence numbers inside the sentence text, and do not mention "the evidence".
 
-Choose "basis":
+Then choose "basis":
 
 - "fact": the evidence states the answer.
 - "inference": you had to combine or interpret evidence to get there.
 - "estimate": the evidence only gives something approximate or tentative.
-- "unknown": the evidence does not answer the question. Then "sentences" is empty.
+- "unknown": nothing in the evidence answers the question. Then "sentences" is empty.
 
 Reply with JSON only, in exactly this shape:
 
-{"basis": "fact", "sentences": [{"text": "The budget is 40,000.", "sources": [2]}]}`;
+{"sentences": [{"sources": [2], "text": "The budget is 40,000."}], "basis": "fact"}`;

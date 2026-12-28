@@ -24,21 +24,26 @@ import { figuresIn, spokenFiguresIn } from "./figures.ts";
 import { ANSWERING_PROMPT } from "./prompts/answering.ts";
 
 /** Bump when the prompt or the checks change in a way that alters output. */
-export const ANSWERER_VERSION = "answering-v1/2026-12";
+export const ANSWERER_VERSION = "answering-v2/2026-12";
 
 const UNKNOWN_TEXT = "The meetings don't answer that.";
 
 /** One very long utterance must not crowd out the other evidence. */
 const MAX_LINE_CHARS = 400;
 
+/** Four sentences take about 150. Without a limit, a model that repeats itself keeps somebody waiting for minutes. */
+const MAX_TOKENS = 400;
+
+/** The basis is optional because a small model at times writes it into the sentence, or forgets it. */
 const Draft = z.object({
-  basis: AnswerBasis,
   sentences: z.array(
     z.object({
-      text: z.string(),
       sources: z.array(z.number().int()),
+      text: z.string(),
+      basis: AnswerBasis.optional(),
     }),
   ),
+  basis: AnswerBasis.optional(),
 });
 
 const { $schema: _omit, ...DRAFT_SCHEMA } = z.toJSONSchema(Draft, { target: "draft-7", io: "input" });
@@ -54,6 +59,7 @@ export function createAnswerer(client: Pick<QwenProxyClient, "extract">): Answer
           { role: "user", content: `${formatEvidence(evidence)}\n\nQuestion: ${question}` },
         ],
         DRAFT_SCHEMA,
+        { max_tokens: MAX_TOKENS },
       );
       return checkedAnswer(Draft.parse(value), question, evidence, completion.model);
     },
@@ -76,7 +82,9 @@ const shorten = (text: string) => (text.length > MAX_LINE_CHARS ? `${text.slice(
 
 /** The draft with everything unsupported removed, and its evidence numbers turned into citations. */
 function checkedAnswer(draft: z.infer<typeof Draft>, question: string, evidence: EvidenceBundle[], model: string): Answer {
-  if (draft.basis === "unknown") return unknown(model);
+  // Not said: then the careful one.
+  const basis = draft.basis ?? draft.sentences.find((s) => s.basis)?.basis ?? "inference";
+  if (basis === "unknown") return unknown(model);
 
   const cited: EvidenceBundle[] = [];
   const sentences: string[] = [];
@@ -93,7 +101,7 @@ function checkedAnswer(draft: z.infer<typeof Draft>, question: string, evidence:
   if (sentences.length === 0) return unknown(model);
 
   const citations: Citation[] = cited.map(({ proposition }) => ({ ...proposition.evidence, propositionId: proposition.id }));
-  return { text: sentences.join(" "), basis: draft.basis, citations, model };
+  return { text: sentences.join(" "), basis, citations, model };
 }
 
 /** Citations are attached from `sources`; a number the model also typed into the prose would be in the wrong numbering. */

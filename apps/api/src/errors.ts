@@ -38,6 +38,9 @@ function asHttpError(error: unknown): HttpError {
     return new HttpError(400, "invalid_request", problems.join("; "));
   }
   if (error instanceof QwenProxyError) {
+    if (error.code === "structured_output_invalid") {
+      return new HttpError(502, "no_answer", "The language model did not manage to put an answer together. Try asking in other words.");
+    }
     return error.status === 429 || error.code === "queue_timeout"
       ? new HttpError(503, "model_busy", "The language model is busy. Try again in a moment.", { "retry-after": String(error.retryAfterSeconds ?? 20) })
       : new HttpError(503, "model_unavailable", "The language model is not answering right now. Meetings that are already processed can still be read.");

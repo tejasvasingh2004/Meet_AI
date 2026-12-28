@@ -35,7 +35,7 @@ const PRICE = bundle("m1.w0.p0", "The selling price is 25 Euro.", [line(7, "Ana"
 const COST = bundle("m1.w0.p1", "Production cost is at most 12.50 Euro.", [line(9, "Ana", "not more than twelve fifty")]);
 const EVIDENCE = [PRICE, COST];
 
-type Draft = { basis: AnswerBasis; sentences: Array<{ text: string; sources: number[] }> };
+type Draft = { basis?: AnswerBasis; sentences: Array<{ text: string; sources: number[]; basis?: AnswerBasis }> };
 let asked: ChatMessage[][];
 beforeEach(() => void (asked = []));
 
@@ -102,6 +102,14 @@ describe("createAnswerer", () => {
   test("an unknown answer carries no citations, whatever else the draft says", async () => {
     const answer = await answererSaying({ basis: "unknown", sentences: [{ text: "It sells for 25 Euro.", sources: [1] }] }).answer("Colour?", EVIDENCE);
     expect(answer).toMatchObject({ basis: "unknown", citations: [] });
+  });
+
+  test("finds the basis inside a sentence, and takes the careful one when there is none", async () => {
+    const price = { text: "It sells for 25 Euro.", sources: [1] };
+    const basisOf = async (draft: Draft) => (await answererSaying(draft).answer("Price?", EVIDENCE)).basis;
+    expect(await basisOf({ sentences: [{ ...price, basis: "estimate" }] })).toBe("estimate");
+    expect(await basisOf({ sentences: [price] })).toBe("inference");
+    expect(await basisOf({ sentences: [] })).toBe("unknown");
   });
 
   test("does not ask the model when there is no evidence", async () => {
