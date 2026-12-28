@@ -45,7 +45,7 @@ export interface MeetingStore {
   getLines(meetingId: Id, indexes: number[]): Promise<TranscriptLine[]>;
 }
 
-export const JobPatch = ProcessingJob.pick({ status: true, stage: true, error: true, attempts: true }).partial();
+export const JobPatch = ProcessingJob.pick({ status: true, stage: true, progress: true, error: true, attempts: true }).partial();
 export type JobPatch = z.infer<typeof JobPatch>;
 
 export interface JobStore {

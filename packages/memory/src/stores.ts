@@ -1,10 +1,9 @@
 /**
  * Persistence. Four small stores, each an interface from @meetai/core, each
- * implemented once per backend. The first backend to write is `InMemory*`
- * (plain Maps): it lets the API and the pipeline run end to end today and
- * doubles as the reference the database-backed versions are tested against.
- *
- * Stubs. Method bodies throw until implemented.
+ * implemented once per backend: `InMemory*` here (plain Maps — the reference
+ * implementation and what the tests and a database-less run use) and `Pg*` in
+ * `pg-stores.ts`. Both backends share the id scheme below, so a proposition
+ * keeps its id whichever store holds it.
  */
 
 import type {
@@ -24,64 +23,168 @@ import type {
   TranscriptLine,
 } from "@meetai/core";
 
-const notImplemented = (what: string) => new Error(`not implemented: @meetai/memory ${what}`);
+const now = (): string => new Date().toISOString();
+
+/**
+ * Proposition ids are derived, not random: (meeting, window, position in the
+ * window's output). Saving a window again therefore *replaces* its claims under
+ * the same ids — the idempotence `PropositionStore.saveMany` promises — and the
+ * search index, which is keyed by proposition id, stays in step without a
+ * separate delete.
+ */
+export function propositionId(p: Pick<NewProposition, "meetingId" | "windowIndex">, position: number): Id {
+  return `${p.meetingId}.w${p.windowIndex}.p${position}`;
+}
+
+/** Assigns ids per (meeting, window) group, in input order. */
+export function withIds(input: NewProposition[]): Proposition[] {
+  const positions = new Map<string, number>();
+  return input.map((p) => {
+    const key = `${p.meetingId}\u0000${p.windowIndex}`;
+    const position = positions.get(key) ?? 0;
+    positions.set(key, position + 1);
+    return { ...p, id: propositionId(p, position) };
+  });
+}
+
+/** The (meeting, window) groups a batch touches, which `saveMany` replaces whole. */
+export function windowKeys(input: NewProposition[]): Array<{ meetingId: Id; windowIndex: number }> {
+  const seen = new Map<string, { meetingId: Id; windowIndex: number }>();
+  for (const p of input) seen.set(`${p.meetingId}\u0000${p.windowIndex}`, { meetingId: p.meetingId, windowIndex: p.windowIndex });
+  return [...seen.values()];
+}
 
 export class InMemoryProjectStore implements ProjectStore {
-  create(_input: NewProject): Promise<Project> {
-    throw notImplemented("ProjectStore.create");
+  readonly #projects = new Map<Id, Project>();
+
+  async create(input: NewProject): Promise<Project> {
+    const project: Project = { ...input, members: [...input.members], id: crypto.randomUUID(), createdAt: now() };
+    this.#projects.set(project.id, project);
+    return { ...project };
   }
-  get(_id: Id): Promise<Project | null> {
-    throw notImplemented("ProjectStore.get");
+  async get(id: Id): Promise<Project | null> {
+    const p = this.#projects.get(id);
+    return p ? { ...p } : null;
   }
-  list(): Promise<Project[]> {
-    throw notImplemented("ProjectStore.list");
+  async list(): Promise<Project[]> {
+    return [...this.#projects.values()].map((p) => ({ ...p }));
   }
 }
 
 export class InMemoryMeetingStore implements MeetingStore {
-  create(_input: NewMeeting, _lines: TranscriptLine[]): Promise<Meeting> {
-    throw notImplemented("MeetingStore.create");
+  readonly #meetings = new Map<Id, Meeting>();
+  readonly #lines = new Map<Id, TranscriptLine[]>();
+
+  async create(input: NewMeeting, lines: TranscriptLine[]): Promise<Meeting> {
+    const meeting: Meeting = {
+      ...input,
+      participants: [...input.participants],
+      id: crypto.randomUUID(),
+      lineCount: lines.length,
+      createdAt: now(),
+    };
+    this.#meetings.set(meeting.id, meeting);
+    this.#lines.set(meeting.id, lines.map((l) => ({ ...l })));
+    return { ...meeting };
   }
-  get(_id: Id): Promise<Meeting | null> {
-    throw notImplemented("MeetingStore.get");
+  async get(id: Id): Promise<Meeting | null> {
+    const m = this.#meetings.get(id);
+    return m ? { ...m } : null;
   }
-  listByProject(_projectId: Id): Promise<Meeting[]> {
-    throw notImplemented("MeetingStore.listByProject");
+  async listByProject(projectId: Id): Promise<Meeting[]> {
+    return [...this.#meetings.values()]
+      .filter((m) => m.projectId === projectId)
+      .sort((a, b) => a.heldAt.localeCompare(b.heldAt) || a.createdAt.localeCompare(b.createdAt))
+      .map((m) => ({ ...m }));
   }
-  getTranscript(_meetingId: Id): Promise<TranscriptLine[]> {
-    throw notImplemented("MeetingStore.getTranscript");
+  async getTranscript(meetingId: Id): Promise<TranscriptLine[]> {
+    return (this.#lines.get(meetingId) ?? []).map((l) => ({ ...l }));
   }
-  getLines(_meetingId: Id, _indexes: number[]): Promise<TranscriptLine[]> {
-    throw notImplemented("MeetingStore.getLines");
+  async getLines(meetingId: Id, indexes: number[]): Promise<TranscriptLine[]> {
+    const lines = this.#lines.get(meetingId) ?? [];
+    return [...new Set(indexes)]
+      .sort((a, b) => a - b)
+      .flatMap((i) => (lines[i] ? [{ ...lines[i]! }] : []));
   }
 }
 
 export class InMemoryJobStore implements JobStore {
-  create(_meetingId: Id): Promise<ProcessingJob> {
-    throw notImplemented("JobStore.create");
+  readonly #jobs = new Map<Id, ProcessingJob>();
+
+  async create(meetingId: Id): Promise<ProcessingJob> {
+    const at = now();
+    const job: ProcessingJob = {
+      id: crypto.randomUUID(),
+      meetingId,
+      status: "pending",
+      stage: null,
+      progress: null,
+      attempts: 0,
+      error: null,
+      createdAt: at,
+      updatedAt: at,
+    };
+    this.#jobs.set(job.id, job);
+    return { ...job };
   }
-  get(_id: Id): Promise<ProcessingJob | null> {
-    throw notImplemented("JobStore.get");
+  async get(id: Id): Promise<ProcessingJob | null> {
+    const j = this.#jobs.get(id);
+    return j ? { ...j } : null;
   }
-  getByMeeting(_meetingId: Id): Promise<ProcessingJob | null> {
-    throw notImplemented("JobStore.getByMeeting");
+  async getByMeeting(meetingId: Id): Promise<ProcessingJob | null> {
+    const jobs = [...this.#jobs.values()].filter((j) => j.meetingId === meetingId);
+    const latest = jobs.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+    return latest ? { ...latest } : null;
   }
-  update(_id: Id, _patch: JobPatch): Promise<ProcessingJob> {
-    throw notImplemented("JobStore.update");
+  async update(id: Id, patch: JobPatch): Promise<ProcessingJob> {
+    const job = this.#jobs.get(id);
+    if (!job) throw new Error(`job ${id} does not exist`);
+    const next: ProcessingJob = { ...job, ...patch, updatedAt: now() };
+    this.#jobs.set(id, next);
+    return { ...next };
   }
 }
 
 export class InMemoryPropositionStore implements PropositionStore {
-  saveMany(_input: NewProposition[]): Promise<Proposition[]> {
-    throw notImplemented("PropositionStore.saveMany");
+  readonly #props = new Map<Id, Proposition>();
+  readonly #meetings: MeetingStore;
+
+  /** Propositions carry a meeting, not a project; the meeting store answers which project that is. */
+  constructor(meetings: MeetingStore) {
+    this.#meetings = meetings;
   }
-  getMany(_ids: Id[]): Promise<Proposition[]> {
-    throw notImplemented("PropositionStore.getMany");
+
+  async saveMany(input: NewProposition[]): Promise<Proposition[]> {
+    for (const { meetingId, windowIndex } of windowKeys(input)) {
+      for (const [id, p] of this.#props) {
+        if (p.meetingId === meetingId && p.windowIndex === windowIndex) this.#props.delete(id);
+      }
+    }
+    const saved = withIds(input);
+    for (const p of saved) this.#props.set(p.id, p);
+    return saved.map((p) => ({ ...p }));
   }
-  listByMeeting(_meetingId: Id): Promise<Proposition[]> {
-    throw notImplemented("PropositionStore.listByMeeting");
+  async getMany(ids: Id[]): Promise<Proposition[]> {
+    return ids.flatMap((id) => {
+      const p = this.#props.get(id);
+      return p ? [{ ...p }] : [];
+    });
   }
-  listByProject(_projectId: Id): Promise<Proposition[]> {
-    throw notImplemented("PropositionStore.listByProject");
+  async listByMeeting(meetingId: Id): Promise<Proposition[]> {
+    return [...this.#props.values()].filter((p) => p.meetingId === meetingId).sort(byPosition);
   }
+  async listByProject(projectId: Id): Promise<Proposition[]> {
+    const meetings = new Set((await this.#meetings.listByProject(projectId)).map((m) => m.id));
+    return [...this.#props.values()].filter((p) => meetings.has(p.meetingId)).sort(byPosition);
+  }
+}
+
+/** Transcript order: window, then position within the window. */
+function byPosition(a: Proposition, b: Proposition): number {
+  return a.meetingId.localeCompare(b.meetingId) || a.windowIndex - b.windowIndex || positionOf(a) - positionOf(b);
+}
+
+function positionOf(p: Proposition): number {
+  const m = /\.p(\d+)$/.exec(p.id);
+  return m ? Number(m[1]) : 0;
 }

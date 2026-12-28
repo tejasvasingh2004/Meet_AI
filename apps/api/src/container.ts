@@ -24,14 +24,7 @@ import type {
   Searcher,
 } from "@meetai/core";
 import { loadConfig, type Config } from "@meetai/ingestion";
-import {
-  InMemoryJobStore,
-  InMemoryMeetingStore,
-  InMemoryMemoryQueries,
-  InMemoryProjectMemory,
-  InMemoryProjectStore,
-  InMemoryPropositionStore,
-} from "@meetai/memory";
+import { InMemoryMemoryQueries, NoopProjectMemory, openPgStores } from "@meetai/memory";
 import { HttpEmbedder, HybridSearcher, openIndex, PropositionIndexer } from "@meetai/retrieval";
 import { QwenProxyClient } from "@meetai/proxy/client";
 
@@ -62,13 +55,16 @@ export async function createContainer(): Promise<Container> {
     model: embedder.model,
     dimensions: embedder.dimensions,
   });
+  // The same server holds the records the index points at.
+  const { projects, meetings, jobs, propositions } = await openPgStores(config.databaseUrl);
   return {
     config,
-    projects: new InMemoryProjectStore(),
-    meetings: new InMemoryMeetingStore(),
-    jobs: new InMemoryJobStore(),
-    propositions: new InMemoryPropositionStore(),
-    memory: new InMemoryProjectMemory(),
+    projects,
+    meetings,
+    jobs,
+    propositions,
+    // Entities, states and changes are not derived yet; this records nothing rather than guessing.
+    memory: new NoopProjectMemory(),
     queries: new InMemoryMemoryQueries(),
     extractor: createExtractor(proxy),
     answerer: createAnswerer(proxy),

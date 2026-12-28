@@ -11,14 +11,17 @@ This package is the only one that will ever know which database was chosen.
 
 ```
 src/
-  stores.ts          ProjectStore / MeetingStore / JobStore / PropositionStore — plain persistence
+  stores.ts          the four stores in memory, and the proposition id scheme both backends share
+  pg-stores.ts       openPgStores(): the same four stores on Postgres
   project-memory.ts  ProjectMemory.ingest(): entity resolution → state derivation → change detection
   queries.ts         MemoryQueries: commitments, timeline, changes, entity history
+test/                one suite run against both backends; Postgres needs TEST_DATABASE_URL
 ```
 
-Everything is a stub that throws. The class names say `InMemory*` because
-that is the first implementation to write (see below), not because in-memory
-is the plan.
+Working: the stores, in memory and on Postgres, held to the same tests.
+Stubbed: `InMemoryProjectMemory` and `InMemoryMemoryQueries`. Until they
+exist the API is wired to `NoopProjectMemory`, which records nothing and says
+so, rather than to something that guesses.
 
 ## Contracts
 
@@ -49,16 +52,11 @@ views over those records.
 
 ## First tasks
 
-1. Implement the four `InMemory*` stores with Maps. This unblocks the API and
-   the pipeline the same week, before any database decision, and becomes the
-   reference implementation for the database-backed stores' tests.
-2. `ProjectMemory.ingest` for the two aspects that matter for the review
+1. `ProjectMemory.ingest` for the two aspects that matter for the review
    demo: `commitment` → owner + deadline + status states, and a second
    meeting's `status`/`blocker` propositions producing `delayed` / `blocked`
    changes. Idempotent per meeting.
-3. `MemoryQueries.commitments` and `changes` — the two views the frontend
+2. `MemoryQueries.commitments` and `changes` — the two views the frontend
    needs first.
-4. Then the database. Postgres is the kickoff's leaning (claims and vectors
-   in one place); the interfaces above are what make that a swap, not a
-   rewrite. Write the schema only after the in-memory version has run a
-   real meeting end to end.
+3. Then its tables, in `pg-stores.ts` beside the others. Write that schema only
+   after the in-memory version has run a real meeting end to end.

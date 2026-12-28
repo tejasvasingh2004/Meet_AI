@@ -29,3 +29,16 @@ export class InMemoryProjectMemory implements ProjectMemory {
     throw new Error("not implemented: @meetai/memory ProjectMemory.ingest");
   }
 }
+
+/**
+ * Stands in for project memory until `InMemoryProjectMemory` exists: records
+ * nothing and reports that it recorded nothing. It lets the pipeline run its
+ * `memory` stage for real (and keeps the stage order the job reports honest)
+ * without pretending entities, states or changes were derived. Swap it out in
+ * the composition root; nothing else names it.
+ */
+export class NoopProjectMemory implements ProjectMemory {
+  async ingest(_meetingId: Id, _propositions: Proposition[]): Promise<MemoryUpdate> {
+    return { entities: [], mentions: [], states: [], changes: [] };
+  }
+}

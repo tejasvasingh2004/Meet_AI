@@ -9,6 +9,8 @@ export {
   InMemoryMeetingStore,
   InMemoryJobStore,
   InMemoryPropositionStore,
+  propositionId,
 } from "./stores.ts";
-export { InMemoryProjectMemory } from "./project-memory.ts";
+export { openPgStores, type PgStores } from "./pg-stores.ts";
+export { InMemoryProjectMemory, NoopProjectMemory } from "./project-memory.ts";
 export { InMemoryMemoryQueries } from "./queries.ts";

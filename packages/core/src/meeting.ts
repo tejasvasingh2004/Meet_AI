@@ -47,6 +47,8 @@ export const ProcessingJob = z.object({
   meetingId: Id,
   status: ProcessingStatus,
   stage: JobStage.nullable(),
+  /** Extraction windows finished out of the total, once windowing has run. The only stage long enough to need it. */
+  progress: z.object({ done: z.number().int().nonnegative(), total: z.number().int().positive() }).nullable(),
   attempts: z.number().int().nonnegative(),
   error: z.string().nullable(),
   createdAt: IsoDateTime,
