@@ -1,6 +1,8 @@
 # @meetai/evals-retrieval
 
-Measures retrieval instead of eyeballing it: index a set of extracted claims,
+Measures search, and the answers built on it, over the sample meetings.
+
+**Search**, instead of eyeballing it: index a set of extracted claims,
 ask a fixed set of questions, and print `hit@1`, `hit@3`, `recall@k`, `MRR`, the
 out-of-domain rejection rate and the time a search takes — once per search mode,
 so one table shows what the vector leg, the keyword leg, and their fusion each
@@ -35,6 +37,24 @@ database of its own, `<name>_eval` beside the one it is given, because the eval
 empties it whenever the claims change. It is kept between runs, so a second run
 embeds only the questions. `EVAL_REINDEX=1` rebuilds it, and is needed after
 changing the model or the width.
+
+## Whole answers
+
+```bash
+bun run demo           # in one terminal
+bun run eval:answers   # in another; API_URL names an app somewhere else
+```
+
+This asks the running app: the `demo` questions, and twelve about the remote
+control that nobody in the meetings answers ("How long is the warranty?"). Search
+finds something near for those, so it is up to the answering model to say no. It
+counts how many questions get an answer, how many answers cite a labelled line,
+and how many of the unanswerable are refused, with the time each takes.
+
+A right citation is not yet a true sentence, so every answer is printed to be
+read; [`results/answers-2026-12-29.md`](results/answers-2026-12-29.md) has them with
+a verdict each. The answering prompt was chosen on generated questions and the
+first six of the twelve, not on the labelled ones.
 
 ## The three sets
 

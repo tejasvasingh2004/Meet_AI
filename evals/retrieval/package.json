@@ -3,9 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Retrieval quality against a golden query set: hit@k, MRR, and out-of-domain rejection",
+  "description": "Search and answers over the sample meetings, measured against labelled questions",
   "scripts": {
     "eval": "bun src/run.ts",
+    "eval:answers": "bun src/answers.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
