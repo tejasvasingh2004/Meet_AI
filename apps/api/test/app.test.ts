@@ -30,6 +30,7 @@ import { QwenProxyError } from "@meetai/proxy/client";
 import { SAMPLE_PROJECT, SAMPLE_PROJECT_ID } from "../demo/samples.ts";
 import { createApp, type App } from "../src/app.ts";
 import { assemble, type Container } from "../src/container.ts";
+import { seedSamples } from "../src/seed.ts";
 
 const TRANSCRIPT = ["Asha [10:00 2026-09-07]: We ship on Friday.", "Ravi [10:01 2026-09-07]: I will write the release notes."].join("\n");
 const UPLOAD = { title: "Release sync", heldAt: "2026-09-07", transcript: TRANSCRIPT };
@@ -319,6 +320,31 @@ describe("errors", () => {
     expect((await call("GET", `/api/projects/${await newProject()}/timeline`)).status).toBe(501);
     expect(log).not.toHaveBeenCalled();
   });
+});
+
+test("the samples are put in once, and again when their files have changed", async () => {
+  const id = "ES2002a";
+  const read = async () => ({ detail: MeetingDetailResponse.parse((await call("GET", `/api/meetings/${id}`)).body), indexed: index.claims.size });
+  const count = await seedSamples(container);
+  const { detail, indexed } = await read();
+  expect(count).toBe(4);
+  expect(detail.job?.status).toBe("completed");
+  expect(indexed).toBeGreaterThan(detail.propositions.length);
+
+  const create = spyOn(container.meetings, "create");
+  await seedSamples(container);
+  expect(create).not.toHaveBeenCalled();
+
+  // As a start with an older version of the files would have left it.
+  await container.meetings.delete(id);
+  const older = detail.lines.map((line) => ({ ...line, text: line.text.replace("TV", "T_V_") }));
+  await container.meetings.create({ ...detail.meeting, title: "Kickoff" }, older, id);
+  create.mockClear();
+  await seedSamples(container);
+  expect(create).toHaveBeenCalledTimes(1);
+  const again = await read();
+  expect([again.detail.meeting.title, again.detail.lines, again.detail.propositions]).toEqual([detail.meeting.title, detail.lines, detail.propositions]);
+  expect([again.detail.job?.status, again.indexed]).toEqual(["completed", indexed]);
 });
 
 test("settings tell the web app about the samples, the limits and where pasted text goes", async () => {

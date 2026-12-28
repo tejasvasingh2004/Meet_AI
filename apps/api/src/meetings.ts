@@ -116,12 +116,17 @@ export async function meetingDetail(c: Container, id: Id): Promise<MeetingDetail
 export async function deleteMeeting(c: Container, id: Id): Promise<null> {
   const meeting = await requireMeeting(c, id);
   refuseSamples(meeting.projectId);
+  await removeMeeting(c, id);
+  return null;
+}
+
+/** The meeting with everything that was made from it. */
+export async function removeMeeting(c: Pick<Container, "meetings" | "jobs" | "propositions" | "indexer">, id: Id): Promise<void> {
   const claims = await c.propositions.listByMeeting(id);
   await c.indexer.remove(claims.map((claim) => claim.id));
   await c.propositions.deleteByMeeting(id);
   await c.jobs.deleteByMeeting(id);
   await c.meetings.delete(id);
-  return null;
 }
 
 export async function getJob(c: Container, id: Id): Promise<ProcessingJob> {
