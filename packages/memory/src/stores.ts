@@ -57,8 +57,9 @@ export function windowKeys(input: NewProposition[]): Array<{ meetingId: Id; wind
 export class InMemoryProjectStore implements ProjectStore {
   readonly #projects = new Map<Id, Project>();
 
-  async create(input: NewProject): Promise<Project> {
-    const project: Project = { ...input, members: [...input.members], id: crypto.randomUUID(), createdAt: now() };
+  async create(input: NewProject, id: Id = crypto.randomUUID()): Promise<Project> {
+    if (this.#projects.has(id)) throw new Error(`project ${id} already exists`);
+    const project: Project = { ...input, members: [...input.members], id, createdAt: now() };
     this.#projects.set(project.id, project);
     return { ...project };
   }
@@ -75,11 +76,12 @@ export class InMemoryMeetingStore implements MeetingStore {
   readonly #meetings = new Map<Id, Meeting>();
   readonly #lines = new Map<Id, TranscriptLine[]>();
 
-  async create(input: NewMeeting, lines: TranscriptLine[]): Promise<Meeting> {
+  async create(input: NewMeeting, lines: TranscriptLine[], id: Id = crypto.randomUUID()): Promise<Meeting> {
+    if (this.#meetings.has(id)) throw new Error(`meeting ${id} already exists`);
     const meeting: Meeting = {
       ...input,
       participants: [...input.participants],
-      id: crypto.randomUUID(),
+      id,
       lineCount: lines.length,
       createdAt: now(),
     };
@@ -105,6 +107,10 @@ export class InMemoryMeetingStore implements MeetingStore {
     return [...new Set(indexes)]
       .sort((a, b) => a - b)
       .flatMap((i) => (lines[i] ? [{ ...lines[i]! }] : []));
+  }
+  async delete(id: Id): Promise<void> {
+    this.#meetings.delete(id);
+    this.#lines.delete(id);
   }
 }
 
@@ -136,12 +142,21 @@ export class InMemoryJobStore implements JobStore {
     const latest = jobs.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
     return latest ? { ...latest } : null;
   }
+  async listUnfinished(): Promise<ProcessingJob[]> {
+    return [...this.#jobs.values()]
+      .filter((j) => j.status === "pending" || j.status === "processing")
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))
+      .map((j) => ({ ...j }));
+  }
   async update(id: Id, patch: JobPatch): Promise<ProcessingJob> {
     const job = this.#jobs.get(id);
     if (!job) throw new Error(`job ${id} does not exist`);
     const next: ProcessingJob = { ...job, ...patch, updatedAt: now() };
     this.#jobs.set(id, next);
     return { ...next };
+  }
+  async deleteByMeeting(meetingId: Id): Promise<void> {
+    for (const [id, j] of this.#jobs) if (j.meetingId === meetingId) this.#jobs.delete(id);
   }
 }
 
@@ -176,6 +191,9 @@ export class InMemoryPropositionStore implements PropositionStore {
   async listByProject(projectId: Id): Promise<Proposition[]> {
     const meetings = new Set((await this.#meetings.listByProject(projectId)).map((m) => m.id));
     return [...this.#props.values()].filter((p) => meetings.has(p.meetingId)).sort(byPosition);
+  }
+  async deleteByMeeting(meetingId: Id): Promise<void> {
+    for (const [id, p] of this.#props) if (p.meetingId === meetingId) this.#props.delete(id);
   }
 }
 

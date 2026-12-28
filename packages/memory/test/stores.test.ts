@@ -99,6 +99,29 @@ function suite(name: string, open: () => Promise<Stores>, skip = false) {
       expect(await rejection(s.jobs.update("missing", { status: "failed" }))).toContain("missing");
     });
 
+    test("a given id is kept, and cannot be taken twice", async () => {
+      const p = await s.projects.create({ name: "Sample", members: [] }, "sample");
+      const m = await s.meetings.create({ projectId: p.id, title: "Monday", heldAt: "2026-09-07", participants: [] }, LINES, "ES2002a");
+      expect([p.id, m.id]).toEqual(["sample", "ES2002a"]);
+      expect(await rejection(s.projects.create({ name: "Other", members: [] }, "sample"))).toMatch(/exists|duplicate/);
+      expect(await rejection(s.meetings.create({ projectId: p.id, title: "Other", heldAt: "2026-09-07", participants: [] }, LINES, "ES2002a"))).toMatch(
+        /exists|duplicate/,
+      );
+      expect((await s.projects.get("sample"))?.name).toBe("Sample");
+    });
+
+    test("unfinished jobs are the pending and processing ones, oldest first", async () => {
+      const p = await s.projects.create({ name: "Payments", members: [] });
+      const m = await s.meetings.create({ projectId: p.id, title: "Monday", heldAt: "2026-09-07", participants: [] }, LINES);
+      const jobs = [];
+      for (const status of ["completed", "processing", "failed", "pending"] as const) {
+        const job = await s.jobs.create(m.id);
+        jobs.push(await s.jobs.update(job.id, { status }));
+        await Bun.sleep(2);
+      }
+      expect((await s.jobs.listUnfinished()).map((j) => j.id)).toEqual([jobs[1]!.id, jobs[3]!.id]);
+    });
+
     test("saveMany assigns stable ids and replaces a window whole", async () => {
       const p = await s.projects.create({ name: "Payments", members: [] });
       const m = await s.meetings.create({ projectId: p.id, title: "Monday", heldAt: "2026-09-07", participants: [] }, LINES);
@@ -112,6 +135,24 @@ function suite(name: string, open: () => Promise<Stores>, skip = false) {
         [`${m.id}.w0.p0`, "a2"],
         [`${m.id}.w1.p0`, "c"],
       ]);
+    });
+
+    test("a meeting is deleted with its jobs and claims, and nothing else goes", async () => {
+      const p = await s.projects.create({ name: "Payments", members: [] });
+      const make = (title: string) => s.meetings.create({ projectId: p.id, title, heldAt: "2026-09-07", participants: [] }, LINES);
+      const [gone, kept] = [await make("Gone"), await make("Kept")];
+      const jobs = [await s.jobs.create(gone.id), await s.jobs.create(kept.id)];
+      await s.propositions.saveMany([claim(gone.id, 0, "a"), claim(kept.id, 0, "b")]);
+
+      await s.propositions.deleteByMeeting(gone.id);
+      await s.jobs.deleteByMeeting(gone.id);
+      await s.meetings.delete(gone.id);
+
+      expect([await s.meetings.get(gone.id), await s.jobs.get(jobs[0]!.id)]).toEqual([null, null]);
+      expect(await s.meetings.getTranscript(gone.id)).toEqual([]);
+      expect((await s.meetings.listByProject(p.id)).map((m) => m.id)).toEqual([kept.id]);
+      expect((await s.propositions.listByProject(p.id)).map((x) => x.text)).toEqual(["b"]);
+      expect(await s.jobs.get(jobs[1]!.id)).not.toBeNull();
     });
 
     test("getMany keeps request order and skips unknown ids; listByProject scopes", async () => {

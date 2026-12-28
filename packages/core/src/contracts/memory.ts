@@ -30,19 +30,22 @@ import { Commitment, TimelineEntry } from "../views.ts";
 // --- Stores ----------------------------------------------------------------
 
 export interface ProjectStore {
-  create(input: NewProject): Promise<Project>;
+  /** The store assigns the id. Pass one only for a record that must have the same address on every installation: the sample data. */
+  create(input: NewProject, id?: Id): Promise<Project>;
   get(id: Id): Promise<Project | null>;
   list(): Promise<Project[]>;
 }
 
 export interface MeetingStore {
-  /** Persists the meeting and its transcript together; `lineCount` is derived from `lines`. */
-  create(input: NewMeeting, lines: TranscriptLine[]): Promise<Meeting>;
+  /** Persists the meeting and its transcript together; `lineCount` is derived from `lines`. `id` as in `ProjectStore.create`. */
+  create(input: NewMeeting, lines: TranscriptLine[], id?: Id): Promise<Meeting>;
   get(id: Id): Promise<Meeting | null>;
   listByProject(projectId: Id): Promise<Meeting[]>;
   getTranscript(meetingId: Id): Promise<TranscriptLine[]>;
   /** Evidence hydration: the named lines only, in index order. */
   getLines(meetingId: Id, indexes: number[]): Promise<TranscriptLine[]>;
+  /** The meeting and its transcript. Its jobs and claims are deleted first, through their own stores. */
+  delete(id: Id): Promise<void>;
 }
 
 export const JobPatch = ProcessingJob.pick({ status: true, stage: true, progress: true, error: true, attempts: true }).partial();
@@ -52,7 +55,10 @@ export interface JobStore {
   create(meetingId: Id): Promise<ProcessingJob>;
   get(id: Id): Promise<ProcessingJob | null>;
   getByMeeting(meetingId: Id): Promise<ProcessingJob | null>;
+  /** Jobs neither completed nor failed, oldest first: what a restarted process still has to do. */
+  listUnfinished(): Promise<ProcessingJob[]>;
   update(id: Id, patch: JobPatch): Promise<ProcessingJob>;
+  deleteByMeeting(meetingId: Id): Promise<void>;
 }
 
 export interface PropositionStore {
@@ -61,6 +67,7 @@ export interface PropositionStore {
   getMany(ids: Id[]): Promise<Proposition[]>;
   listByMeeting(meetingId: Id): Promise<Proposition[]>;
   listByProject(projectId: Id): Promise<Proposition[]>;
+  deleteByMeeting(meetingId: Id): Promise<void>;
 }
 
 // --- Memory ----------------------------------------------------------------

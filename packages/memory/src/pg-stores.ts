@@ -116,8 +116,8 @@ export async function openPgStores(url: string): Promise<PgStores> {
 class PgProjectStore implements ProjectStore {
   constructor(private readonly q: Q) {}
 
-  async create(input: NewProject): Promise<Project> {
-    const project: Project = { ...input, id: crypto.randomUUID(), createdAt: now() };
+  async create(input: NewProject, id: Id = crypto.randomUUID()): Promise<Project> {
+    const project: Project = { ...input, id, createdAt: now() };
     await this.q(`INSERT INTO meetai_projects (id, created_at, data) VALUES ($1, $2, $3::text::jsonb)`, [
       project.id,
       project.createdAt,
@@ -138,8 +138,8 @@ class PgProjectStore implements ProjectStore {
 class PgMeetingStore implements MeetingStore {
   constructor(private readonly q: Q) {}
 
-  async create(input: NewMeeting, lines: TranscriptLine[]): Promise<Meeting> {
-    const meeting: Meeting = { ...input, id: crypto.randomUUID(), lineCount: lines.length, createdAt: now() };
+  async create(input: NewMeeting, lines: TranscriptLine[], id: Id = crypto.randomUUID()): Promise<Meeting> {
+    const meeting: Meeting = { ...input, id, lineCount: lines.length, createdAt: now() };
     await this.q(
       `INSERT INTO meetai_meetings (id, project_id, held_at, created_at, data, lines)
        VALUES ($1, $2, $3, $4, $5::text::jsonb, $6::text::jsonb)`,
@@ -167,6 +167,9 @@ class PgMeetingStore implements MeetingStore {
     return [...new Set(indexes)]
       .sort((a, b) => a - b)
       .flatMap((i) => (lines[i] ? [lines[i]!] : []));
+  }
+  async delete(id: Id): Promise<void> {
+    await this.q(`DELETE FROM meetai_meetings WHERE id = $1`, [id]);
   }
 }
 
@@ -205,12 +208,21 @@ class PgJobStore implements JobStore {
     );
     return row ? json<ProcessingJob>(row.data) : null;
   }
+  async listUnfinished(): Promise<ProcessingJob[]> {
+    const rows = await this.q<{ data: unknown }>(
+      `SELECT data FROM meetai_jobs WHERE data->>'status' IN ('pending', 'processing') ORDER BY created_at, id`,
+    );
+    return rows.map((r) => json<ProcessingJob>(r.data));
+  }
   async update(id: Id, patch: JobPatch): Promise<ProcessingJob> {
     const current = await this.get(id);
     if (!current) throw new Error(`job ${id} does not exist`);
     const next: ProcessingJob = { ...current, ...patch, updatedAt: now() };
     await this.q(`UPDATE meetai_jobs SET data = $2::text::jsonb WHERE id = $1`, [id, JSON.stringify(next)]);
     return next;
+  }
+  async deleteByMeeting(meetingId: Id): Promise<void> {
+    await this.q(`DELETE FROM meetai_jobs WHERE meeting_id = $1`, [meetingId]);
   }
 }
 
@@ -261,5 +273,8 @@ class PgPropositionStore implements PropositionStore {
       [projectId],
     );
     return rows.map((r) => json<Proposition>(r.data));
+  }
+  async deleteByMeeting(meetingId: Id): Promise<void> {
+    await this.q(`DELETE FROM meetai_propositions WHERE meeting_id = $1`, [meetingId]);
   }
 }
