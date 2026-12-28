@@ -125,6 +125,10 @@ personal experiments.
   to thinking by default, so `native` is the common one. Grammar-constrained
   decoding does not block thinking; only forced `tool_choice` pins the mode to
   fast, and that is policy, not a limitation.
+- Do not assume `format` was honoured. Ollama 0.31.1 drops it for qwen3.5 when
+  `think` is false. Output is validated on every path for that reason, and the
+  one retry of constrained output (`CONSTRAINED_RETRY_MODE`) thinks, because
+  that is where the grammar is applied.
 - Never hand-render assistant `tool_calls` into prompt text. Pass them
   through structurally so the model's chat template renders the dialect it
   was trained on; the two drifted apart once already.

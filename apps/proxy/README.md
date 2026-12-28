@@ -185,12 +185,14 @@ Rules are evaluated in order; the first match wins (`meetiq.router.rule` / `x-me
 2. If none come back, the content is parsed for `<tool_call>` blocks (`tool_parse: "fallback"`) in either dialect — Qwen XML (`<function=name><parameter=key>`) or Hermes JSON, with lenient repair. XML parameters are typed using the tool's own schema.
 3. `tools` together with a `json_schema` `response_format` compiles both into one grammar — `oneOf(each tool call shape, your response schema)` (`tool_parse: "union"`). The model chooses per turn: call a tool, or answer in your schema. A call is validated like any other; an answer goes through structured-output validation. `json_object` has no schema to union with and keeps the plain path.
 4. Arguments are validated with ajv against the tool's `parameters`; one retry on failure, then **502 `tool_call_invalid`**.
-5. `tool_choice: "required"` or a forced function uses constrained decoding — Ollama's `format` becomes a JSON schema for the call (a `oneOf` across tools for `"required"`), so this path can't produce malformed output. The tool definitions are still sent: forcing _which_ tool is used should not hide _what the tools are for_.
+5. `tool_choice: "required"` or a forced function uses constrained decoding — Ollama's `format` becomes a JSON schema for the call (a `oneOf` across tools for `"required"`). The call is validated like any other; if it is invalid, the retry runs with thinking on (see "Structured output" for why). The tool definitions are still sent: forcing _which_ tool is used should not hide _what the tools are for_.
 6. Incoming `role:"tool"` messages become `<tool_response>` text; a preceding assistant `tool_calls` message is re-rendered as `<tool_call>` text.
 
 ### Structured output
 
 `response_format: {type:"json_schema", json_schema:{schema}}` sends the schema as Ollama's `format`; the result is parsed, validated with ajv, retried once, then rejected with **502 `structured_output_invalid`**. Structured requests default to fast (router rule 2).
+
+**Some Ollama versions ignore `format` when `think` is false.** 0.31.1 does, for `qwen3.5:4b`: the model answers unconstrained, typically with the JSON inside a code fence. With `think` true the grammar is applied once the reasoning ends. So a fenced but valid answer is unwrapped and returned as plain JSON, and the retry always runs in thinking mode, where the grammar is real. `meetiq.mode_used` reports the mode that produced the answer. Say what shape you want in the prompt as well: it is what makes the fast first attempt succeed.
 
 ### Streaming
 
@@ -212,7 +214,7 @@ for await (const chunk of stream) {
 
 Requests carrying `tools` stream token by token. Ollama returns each tool call complete rather than as argument fragments, so a call is validated the moment it arrives and emitted as a single `tool_calls` delta after the reasoning and content that preceded it.
 
-`response_format` streams too. The schema is already a decoding grammar, so tokens are constrained as they are produced and the JSON is built up in `delta.content` exactly as OpenAI does it — which also means the ajv retry is skipped on streaming requests, since a retry would replace content the client has already read. Non-streaming requests keep validate-and-retry.
+`response_format` streams too. The schema is already a decoding grammar, so tokens are constrained as they are produced and the JSON is built up in `delta.content` exactly as OpenAI does it — which also means the ajv retry is skipped on streaming requests, since a retry would replace content the client has already read. Non-streaming requests keep validate-and-retry, which also makes them the safer choice on an Ollama that ignores `format` in fast mode.
 
 Reasoning always streams, even on the paths that buffer: it is never validated and never replaced.
 

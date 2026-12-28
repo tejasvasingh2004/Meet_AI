@@ -49,6 +49,14 @@ const TOOL_RETRY_PROMPT = (errors: string[]) =>
 const STRUCTURED_RETRY_PROMPT = (error: string) =>
   `Your previous response did not match the required JSON schema: ${error}. Respond again with only valid JSON.`;
 
+/**
+ * The mode for the second attempt at output that a grammar was supposed to
+ * constrain. Ollama can ignore `format` when `think` is false (0.31.1 does, for
+ * qwen3.5) and applies it once reasoning ends when `think` is true, so asking
+ * again in fast mode would just repeat the same unconstrained answer.
+ */
+const CONSTRAINED_RETRY_MODE: Mode = 'thinking';
+
 /** Everything decided about a request before the first upstream call. */
 export interface CompletionPlan {
   /** Tools the caller sent (full schemas, used for validation), or undefined when none apply. */
@@ -136,11 +144,12 @@ export async function runChatCompletion(
   const {
     activeTools,
     forcedChoice,
-    modeUsed,
+    modeUsed: plannedMode,
     union,
     buffered,
     turn: turnInput,
   } = planCompletion(req, config, decision);
+  let modeUsed = plannedMode;
   const unionTools = union ? activeTools : undefined;
   const messages = turnInput.messages;
   const streamDelta = buffered ? undefined : onDelta;
@@ -172,7 +181,8 @@ export async function runChatCompletion(
     return turn;
   };
 
-  const turnFor = async (msgs: OllamaMessage[]): Promise<TurnResult> => {
+  const turnFor = async (msgs: OllamaMessage[], mode: Mode = plannedMode): Promise<TurnResult> => {
+    modeUsed = mode;
     // A fresh gate per turn: a retry restarts the content stream.
     const gate =
       !streamDelta || !activeTools
@@ -190,7 +200,7 @@ export async function runChatCompletion(
             }
           }
         : streamDelta;
-    const turn = await runTurn(client, config, { ...turnInput, messages: msgs }, signal, onTurnDelta);
+    const turn = await runTurn(client, config, { ...turnInput, messages: msgs, mode }, signal, onTurnDelta);
     const tail = gate?.flush();
     if (streamDelta && tail) streamDelta({ content: tail });
     return track(turn);
@@ -203,8 +213,8 @@ export async function runChatCompletion(
 
   if (activeTools) {
     const extract = (t: TurnResult): ParseResult => {
-      if (forcedChoice) return parseForcedOutput(t.content);
       if (t.nativeToolCalls.length) return fromNativeToolCalls(t.nativeToolCalls, t.content);
+      if (forcedChoice) return parseForcedOutput(t.content);
       if (unionTools) return parseUnionOutput(t.content, unionTools);
       return parseToolCalls(t.content, activeTools);
     };
@@ -212,11 +222,10 @@ export async function runChatCompletion(
     let errors = [...parsed.errors, ...validateToolCalls(parsed.calls, activeTools, ajv)];
     if (errors.length) {
       stats.retries++;
-      turn = await turnFor([
-        ...messages,
-        assistantTurnMessage(turn),
-        { role: 'user', content: TOOL_RETRY_PROMPT(errors) },
-      ]);
+      turn = await turnFor(
+        [...messages, assistantTurnMessage(turn), { role: 'user', content: TOOL_RETRY_PROMPT(errors) }],
+        forcedChoice ? CONSTRAINED_RETRY_MODE : plannedMode,
+      );
       parsed = extract(turn);
       errors = [...parsed.errors, ...validateToolCalls(parsed.calls, activeTools, ajv)];
       if (errors.length) {
@@ -245,11 +254,14 @@ export async function runChatCompletion(
     // the grammar alone here too and never re-generates.
     if (!check.ok && !streamDelta) {
       stats.retries++;
-      turn = await turnFor([
-        ...messages,
-        { role: 'assistant', content: turn.content },
-        { role: 'user', content: STRUCTURED_RETRY_PROMPT(check.error) },
-      ]);
+      turn = await turnFor(
+        [
+          ...messages,
+          { role: 'assistant', content: turn.content },
+          { role: 'user', content: STRUCTURED_RETRY_PROMPT(check.error) },
+        ],
+        CONSTRAINED_RETRY_MODE,
+      );
       check = validateStructuredOutput(turn.content, req.response_format, ajv);
       if (!check.ok) {
         throw new ProxyError(
@@ -261,7 +273,7 @@ export async function runChatCompletion(
         );
       }
     }
-    content = turn.content.trim();
+    content = check.ok ? check.json : turn.content.trim();
   }
 
   const reasoning = turn.thinking.trim() || null;
