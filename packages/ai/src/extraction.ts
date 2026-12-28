@@ -23,7 +23,14 @@ import { extractionTools, submitPropositionsTool } from "./tools/index.ts";
 import type { ToolRegistry } from "./tools/registry.ts";
 
 /** Bump when the prompt or the tool set changes in a way that alters output. Persisted on every proposition, after the model's name. */
-export const EXTRACTOR_VERSION = "extraction-v2/2026-09";
+export const EXTRACTOR_VERSION = "extraction-v3/2026-12";
+
+/**
+ * Reasoning counts towards this as well. At the proxy's default of 2048 a dense
+ * window could spend all of it on reasoning and submit nothing. Twice that
+ * still fits beside the prompt and the window in the model's 8192 tokens.
+ */
+const MAX_TOKENS = 4096;
 
 export type ExtractOptions = {
   /** Defaults to EXTRACTION_PROMPT; evals swap prompts per run. */
@@ -72,7 +79,7 @@ async function submitWithoutTools(client: QwenProxyClient, messages: ChatMessage
       },
     ],
     parameters!,
-    { mode },
+    { mode, max_tokens: MAX_TOKENS },
   );
 }
 
@@ -110,6 +117,7 @@ export async function extractPropositions(
     .runToolsUntil<unknown>(messages, [...tools.proxyTools(), toProxyTool(terminal)], terminal.name, handlers, {
       mode,
       temperature: 0,
+      max_tokens: MAX_TOKENS,
       maxHops: options.maxHops ?? 10,
       stream: options.stream,
       toolChoice: options.toolChoice ?? "auto",
