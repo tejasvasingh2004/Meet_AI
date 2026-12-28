@@ -12,6 +12,7 @@ decide what a proposition is, how entities are resolved, or how search works.
 
 ```
 src/
+  formats.ts     toTranscript(): exports from Zoom, Teams, Meet and plain "Name: text" → the line grammar
   windows.ts     windowBySpeakingTime(): lines → TranscriptWindow[]   (working code, moved from the eval harness)
   pipeline.ts    processMeeting(): parse → window → extract → persist → memory → index
   evidence.ts    linkEvidence(): which lines of its window a claim rests on
@@ -21,8 +22,10 @@ test/            bun test — no server, no model
 
 Transcript *parsing* is not here: `parseTranscript` lives in `@meetai/core`
 because the line grammar is the system's input contract and every unit reads
-it. Ingestion calls it, and uses `rejected` to refuse a malformed upload with
-line numbers.
+it. `formats.ts` comes before it, not instead of it: it writes other formats
+in the grammar, and `parseTranscript` reads the result. An upload that is in the
+grammar already is not touched, and `rejected` refuses its mistakes with line
+numbers.
 
 ## Contracts
 

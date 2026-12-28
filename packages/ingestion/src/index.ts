@@ -1,10 +1,11 @@
 /**
  * @meetai/ingestion — transcript intake, windowing, and the processing job.
  * Parsing itself lives in @meetai/core (it is the input contract); this
- * package decides how parsed lines are cut up and in what order the other
- * units run.
+ * package turns other tools' exports into that input, and decides how parsed
+ * lines are cut up and in what order the other units run.
  */
 
+export { toTranscript } from "./formats.ts";
 export { windowBySpeakingTime } from "./windows.ts";
 export type { WindowOptions } from "./windows.ts";
 export { linkEvidence } from "./evidence.ts";

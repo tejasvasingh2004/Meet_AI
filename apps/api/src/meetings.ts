@@ -17,6 +17,7 @@ import {
   type Proposition,
   type UploadMeetingResponse,
 } from "@meetai/core";
+import { toTranscript } from "@meetai/ingestion";
 import { SAMPLE_PROJECT_ID } from "../demo/samples.ts";
 import type { Container } from "./container.ts";
 import { HttpError, notFound } from "./errors.ts";
@@ -45,7 +46,14 @@ export async function uploadMeeting(c: Container, projectId: Id, body: unknown, 
     const [is, max] = [transcript.length, limit].map((n) => n.toLocaleString("en-US"));
     throw new HttpError(413, "transcript_too_long", `The transcript is ${is} characters long; the most this server takes is ${max}.`);
   }
-  const { lines, rejected } = parseTranscript(transcript);
+  const { lines, rejected } = parseTranscript(toTranscript(transcript, heldAt));
+  if (lines.length === 0) {
+    throw new HttpError(
+      400,
+      "transcript_format",
+      `This does not say who is speaking. Start each turn with a name, like "Priya: I will call them tomorrow.", or use a file exported from Zoom, Teams or Google Meet.`,
+    );
+  }
   if (rejected.length > 0) {
     const where = rejected.slice(0, REJECTED_LINES_SHOWN).map((r) => r.lineNumber);
     const more = rejected.length - where.length;
@@ -56,7 +64,6 @@ export async function uploadMeeting(c: Container, projectId: Id, body: unknown, 
         `Line${rejected.length === 1 ? "" : "s"} ${where.join(", ")}${more > 0 ? ` and ${more} more` : ""} ${rejected.length === 1 ? "does" : "do"} not.`,
     );
   }
-  if (lines.length === 0) throw new HttpError(400, "transcript_format", "The transcript is empty.");
 
   // Counted only now, so that fixing the format of a transcript costs nothing.
   c.uploads.spend(visitor);

@@ -146,7 +146,22 @@ describe("adding a meeting", () => {
     expect(list.map((m) => [m.meeting.id, m.job?.status, m.claimCounts])).toEqual([[meetingId, "completed", { decision: 1 }]]);
   });
 
-  test("a transcript in another format is refused with the numbers of the lines", async () => {
+  test("a transcript exported from another tool is taken as it is", async () => {
+    const transcript = "WEBVTT\n\n1\n00:00:03.240 --> 00:00:05.000\nAna: We ship on Friday.\n\n2\n00:02:05.000 --> 00:02:07.100\nBen: Agreed.";
+    const { status, body } = await upload(await newProject(), { ...UPLOAD, transcript });
+    expect(status).toBe(200);
+    expect(body.meeting.participants).toEqual(["Ana", "Ben"]);
+    const { lines } = (await call("GET", `/api/meetings/${body.meeting.id}`)).body;
+    expect(lines[1]).toMatchObject({ speaker: "Ben", time: "00:02", date: UPLOAD.heldAt, text: "Agreed." });
+  });
+
+  test("text that does not say who is speaking is refused with an example", async () => {
+    const response = await upload(await newProject(), { ...UPLOAD, transcript: "We talked about the budget." });
+    expect([response.status, response.body.error.code]).toEqual([400, "transcript_format"]);
+    expect(response.body.error.message).toContain('"Priya: ');
+  });
+
+  test("a line that breaks the format is refused with its number", async () => {
     const response = await upload(await newProject(), { ...UPLOAD, transcript: `${TRANSCRIPT}\nno stamp here\n\nnor here` });
     expect([response.status, response.body.error.code]).toEqual([400, "transcript_format"]);
     expect(response.body.error.message).toContain("Lines 3, 5 do not.");

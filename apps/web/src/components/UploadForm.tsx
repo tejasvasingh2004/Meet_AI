@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import type { SettingsResponse } from "@meetai/core";
 import { ApiError, uploadMeeting } from "../api.ts";
 import { go, PlaceLink } from "../navigation.tsx";
@@ -25,6 +25,7 @@ export function UploadForm({ settings }: { settings: SettingsResponse }) {
   const [title, setTitle] = useState("");
   const [heldAt, setHeldAt] = useState(today);
   const [transcript, setTranscript] = useState("");
+  const file = useRef<HTMLInputElement>(null);
   const queries = useQueryClient();
   const max = settings.limits.transcriptChars;
 
@@ -75,17 +76,34 @@ export function UploadForm({ settings }: { settings: SettingsResponse }) {
         <label htmlFor="transcript" className="font-medium">
           Transcript
         </label>
-        <Button
-          look="quiet"
-          className="-my-1 -mr-4"
-          onClick={() => {
-            setTitle(EXAMPLE.title);
-            setHeldAt("2026-09-07");
-            setTranscript(EXAMPLE.transcript);
+        <div className="-my-1 -mr-4 flex">
+          <Button look="quiet" onClick={() => file.current?.click()}>
+            Open a file
+          </Button>
+          <Button
+            look="quiet"
+            onClick={() => {
+              setTitle(EXAMPLE.title);
+              setHeldAt("2026-09-07");
+              setTranscript(EXAMPLE.transcript);
+            }}
+          >
+            Use an example
+          </Button>
+        </div>
+        <input
+          ref={file}
+          type="file"
+          hidden
+          accept=".vtt,.srt,.txt"
+          onChange={async ({ target }) => {
+            const [chosen] = target.files ?? [];
+            target.value = ""; // so that choosing the same file again counts as a change
+            if (!chosen) return;
+            setTranscript(await chosen.text());
+            setTitle((title) => title || chosen.name.replace(/\.[^.]+$/, ""));
           }}
-        >
-          Use an example
-        </Button>
+        />
       </div>
       <textarea
         id="transcript"
@@ -93,12 +111,12 @@ export function UploadForm({ settings }: { settings: SettingsResponse }) {
         rows={14}
         value={transcript}
         aria-describedby="format"
-        placeholder="Priya [10:00 2026-09-07]: Okay, the launch date…"
+        placeholder={"Priya: Okay, the launch date…\nArjun: I say we launch on 21 September."}
         onChange={(event) => setTranscript(event.target.value)}
         className={`${field} font-mono text-sm leading-6 placeholder:text-soft`}
       />
       <p id="format" className="mt-1.5 text-sm text-soft">
-        One line for each turn: <code className="font-mono">Name [10:02 2026-09-07]: what was said</code>
+        A transcript from Zoom, Teams or Google Meet, or any text where each turn starts with a name: <code className="font-mono">Name: what was said</code>
       </p>
       {transcript.length > max * 0.9 && (
         <p className={`mt-1 text-sm ${transcript.length > max ? "text-blocker" : "text-soft"}`}>
