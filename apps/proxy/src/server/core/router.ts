@@ -1,6 +1,6 @@
 import type { Config } from '../config.js';
 import { baseOptions, lastUserText, type ChatRequest, type RequestedMode } from './mapping.js';
-import type { OllamaClient } from './ollama.js';
+import type { ChatClient } from './ollama.js';
 import { stripThink, type Mode } from './thinking.js';
 import { estimateTokens } from '../util/tokens.js';
 
@@ -79,7 +79,7 @@ const CLASSIFIER_SYSTEM_PROMPT =
 /** Only the head of a long message is sent, so classification stays cheap. */
 const CLASSIFIER_MAX_CHARS = 1500;
 
-export function createClassifier(client: OllamaClient, config: Config): Classifier {
+export function createClassifier(client: ChatClient, config: Config): Classifier {
   return async (text) => {
     const signal = AbortSignal.timeout(config.CLASSIFIER_TIMEOUT_MS);
     try {

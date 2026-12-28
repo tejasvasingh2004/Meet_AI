@@ -1,7 +1,8 @@
 import { Ajv } from 'ajv';
 import express, { Router, type Express } from 'express';
 import type { Config } from './config.js';
-import type { OllamaClient } from './core/ollama.js';
+import type { FallbackClient } from './core/fallback.js';
+import type { ChatClient, OllamaClient } from './core/ollama.js';
 import { RequestQueue } from './core/queue.js';
 import { createClassifier, type Classifier } from './core/router.js';
 import type { OllamaSupervisor } from './core/supervisor.js';
@@ -14,8 +15,13 @@ import type { Logger } from './util/logger.js';
 
 export interface AppDeps {
   config: Config;
-  client: OllamaClient;
+  /** Who answers. */
+  client: ChatClient;
   log: Logger;
+  /** The local server, when it is among those who answer. */
+  ollama?: OllamaClient;
+  /** The line behind `client`, when there is more than Ollama in it. */
+  fallback?: FallbackClient;
   supervisor?: OllamaSupervisor;
   /** Injectable for tests; defaults to one model call. */
   classify?: Classifier;

@@ -1,8 +1,9 @@
 import type { Config } from '../config.js';
+import type { ToolChoice } from './mapping.js';
 import type {
+  ChatClient,
   OllamaChatChunk,
   OllamaChatRequest,
-  OllamaClient,
   OllamaFormat,
   OllamaMessage,
   OllamaOptions,
@@ -82,6 +83,8 @@ export interface TurnInput {
   options: OllamaOptions;
   tools?: unknown[];
   format?: OllamaFormat;
+  /** Set when the caller forces a call. `format` says the same in the terms Ollama has. */
+  toolChoice?: ToolChoice;
 }
 
 export interface Delta {
@@ -97,6 +100,8 @@ interface UpstreamTiming {
 }
 
 export interface TurnResult {
+  /** Who answered. */
+  model: string;
   content: string;
   thinking: string;
   nativeToolCalls: OllamaToolCall[];
@@ -120,6 +125,8 @@ export function turnRequest(config: Config, input: TurnInput, stream: boolean): 
     options: { ...input.options, num_predict: input.maxTokens },
     ...(input.tools ? { tools: input.tools } : {}),
     ...(input.format ? { format: input.format } : {}),
+    // Left out when only Ollama is asked, so that what it gets is exactly what it understands.
+    ...(input.toolChoice && config.UPSTREAMS.some((u) => u !== 'ollama') ? { tool_choice: input.toolChoice } : {}),
   };
 }
 
@@ -129,7 +136,7 @@ export function turnRequest(config: Config, input: TurnInput, stream: boolean): 
  * leaves less room for the answer and can end the turn on `length`.
  */
 export async function runTurn(
-  client: OllamaClient,
+  client: ChatClient,
   config: Config,
   input: TurnInput,
   signal?: AbortSignal,
@@ -139,6 +146,7 @@ export async function runTurn(
   const started = Date.now();
   const splitter = new ThinkSplitter();
   const result: TurnResult = {
+    model: config.MODEL,
     content: '',
     thinking: '',
     nativeToolCalls: [],
@@ -167,6 +175,7 @@ export async function runTurn(
     }
     if (chunk.message.tool_calls?.length) result.nativeToolCalls.push(...chunk.message.tool_calls);
     if (chunk.done) {
+      result.model = chunk.model;
       result.doneReason = chunk.done_reason;
       result.promptTokens += chunk.prompt_eval_count ?? 0;
       result.completionTokens += chunk.eval_count ?? 0;

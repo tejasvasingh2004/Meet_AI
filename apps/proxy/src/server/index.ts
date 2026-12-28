@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
 import { createApp } from './app.js';
-import { loadConfig } from './config.js';
+import { loadConfig, servedModels } from './config.js';
+import { FallbackClient } from './core/fallback.js';
+import { HostedClient } from './core/hosted.js';
 import { startKeepAwake } from './core/keepawake.js';
 import { HttpOllamaClient } from './core/ollama.js';
 import { OllamaSupervisor, preloadModel } from './core/supervisor.js';
@@ -11,26 +13,54 @@ if (typeof process.loadEnvFile === 'function' && existsSync('.env')) process.loa
 
 const config = loadConfig();
 const log = createLogger(config.LOG_LEVEL, config.LOG_FORMAT);
-const client = new HttpOllamaClient(config.OLLAMA_BASE_URL, config.UPSTREAM_TIMEOUT_MS);
-const supervisor = config.OLLAMA_MANAGED ? new OllamaSupervisor(config, client, log) : undefined;
+const usesOllama = config.UPSTREAMS.includes('ollama');
+const ollama = new HttpOllamaClient(config.OLLAMA_BASE_URL, config.UPSTREAM_TIMEOUT_MS);
+const supervisor = usesOllama && config.OLLAMA_MANAGED ? new OllamaSupervisor(config, ollama, log) : undefined;
+/** Ollama on its own, the default, is asked directly. */
+const fallback =
+  usesOllama && config.UPSTREAMS.length === 1
+    ? undefined
+    : new FallbackClient(
+        config.UPSTREAMS.map((upstream) =>
+          upstream === 'ollama'
+            ? { model: config.MODEL, client: ollama }
+            : { model: upstream.model, client: new HostedClient(upstream, config.UPSTREAM_TIMEOUT_MS) },
+        ),
+        log,
+      );
 
 const SHUTDOWN_GRACE_MS = 15_000;
 
-async function main(): Promise<void> {
+async function startOllama(): Promise<void> {
   if (supervisor) await supervisor.start();
   else log.info({ url: config.OLLAMA_BASE_URL }, 'OLLAMA_MANAGED=false; using external Ollama');
-  if (config.OLLAMA_PRELOAD) await preloadModel(client, config, log);
+  if (config.OLLAMA_PRELOAD) await preloadModel(ollama, config, log);
+}
 
-  const { app, ctx } = createApp({ config, client, log, ...(supervisor ? { supervisor } : {}) });
-  const stopKeepAwake = startKeepAwake(client, config, ctx.queue, log);
+async function main(): Promise<void> {
+  if (usesOllama) {
+    await startOllama().catch((err: unknown) => {
+      if (!fallback) throw err;
+      log.warn({ err }, 'Ollama is not available; the hosted models answer until it is');
+    });
+  }
+
+  const { app, ctx } = createApp({
+    config,
+    client: fallback ?? ollama,
+    log,
+    ...(usesOllama ? { ollama } : {}),
+    ...(fallback ? { fallback } : {}),
+    ...(supervisor ? { supervisor } : {}),
+  });
+  const stopKeepAwake = usesOllama ? startKeepAwake(ollama, config, ctx.queue, log) : () => undefined;
   const server = app.listen(config.PORT, () => {
     log.info(
       {
         port: config.PORT,
-        model: config.MODEL,
+        model: servedModels(config).join(', '),
         mode: config.DEFAULT_MODE,
-        num_ctx: config.NUM_CTX,
-        num_gpu: config.NUM_GPU,
+        ...(usesOllama ? { num_ctx: config.NUM_CTX, num_gpu: config.NUM_GPU } : {}),
       },
       'qwen-proxy listening',
     );

@@ -275,6 +275,8 @@ export function resolveMaxTokens(req: ChatRequest, config: Config): number {
 
 /** The result of one chat completion, before it is placed in a wire envelope. */
 export interface CompletionFields {
+  /** The model that answered. */
+  model: string;
   content: string | null;
   reasoning: string | null;
   toolCalls: ToolCall[];
@@ -286,7 +288,6 @@ export interface CompletionFields {
 interface CompletionParts extends CompletionFields {
   id: string;
   created: number;
-  model: string;
 }
 
 export function buildCompletion(p: CompletionParts): ChatCompletion {

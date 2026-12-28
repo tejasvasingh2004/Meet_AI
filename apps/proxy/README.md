@@ -76,6 +76,34 @@ echo 'ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x0
 
 With runtime PM off the proxy sees `Runtime D3 status: Disabled` and the keep-awake stays off.
 
+## Hosted models
+
+For a machine without a GPU, `UPSTREAMS` says who answers instead of the local Ollama, or after it. It is a comma-separated list in order of preference. An entry is either `ollama` or a model of any OpenAI-compatible provider:
+
+```
+<base URL>|<model>|<variable holding the key>[|<fast effort>/<thinking effort>]
+```
+
+```bash
+# Hosted only: Ollama is not started and does not have to be installed.
+UPSTREAMS=https://api.example.com/v1|some-model|EXAMPLE_KEY
+EXAMPLE_KEY=...
+
+# Your own GPU first, a hosted model while it cannot be reached.
+UPSTREAMS=ollama,https://api.example.com/v1|some-model|EXAMPLE_KEY|low/medium
+```
+
+Callers do not have to know: requests, validation, retries and errors are the same as with Ollama. What differs:
+
+- **Who answered** is the `model` of the response, and is in the log line of the request.
+- **When a model fails**, it rests (as long as `Retry-After` says after a 429, 10 minutes after a rejected key or an empty account, 5 seconds after a server error) and the next in line is asked. If all are resting, the request waits up to a minute for the first to come back. `/health` lists who is available.
+- **Modes.** `fast` and `thinking` become `reasoning_effort`, in the words the provider has for it, if the entry gives them. Not every model can stop reasoning, so `fast` may only mean less of it.
+- **Structured output** is sent as `response_format` and validated here as always. Next to `tools` only the validation is left, since most providers do not take both.
+- **Streaming** delivers the whole answer as one delta.
+- **Local settings** such as `NUM_CTX` do not apply. `MAX_PROMPT_TOKENS` does; its default is sized for the local model.
+
+Prompts then leave your machine. Read the provider's terms first: free tiers often allow training on what is sent.
+
 ## Configuration
 
 All settings are environment variables, validated at startup with [t3-env](https://env.t3.gg). `.env` in the working directory is loaded automatically.
@@ -87,6 +115,7 @@ All settings are environment variables, validated at startup with [t3-env](https
 | `LOG_LEVEL`               | `info`                   | `debug` adds a `model.io` event per request with the prompt, the model's full reasoning, tool calls and answer. `trace` adds Ollama's own output. |
 | `LOG_FORMAT`              | `auto`                   | `pretty` (coloured, human-readable), `json` (one line per event), or `auto` (pretty on a terminal, json otherwise).                               |
 | `LOG_CONTENT`             | `true`                   | Include the prompt and an answer preview in the per-request events. Set `false` if logs must not hold user content.                               |
+| `UPSTREAMS`               | `ollama`                 | Who answers, in order of preference. See "Hosted models".                                                                                         |
 | `OLLAMA_MANAGED`          | `true`                   | Spawn and supervise `ollama serve`. `false` = attach to an existing server.                                                                       |
 | `OLLAMA_BIN`              | `ollama`                 | Binary to spawn.                                                                                                                                  |
 | `OLLAMA_BASE_URL`         | `http://127.0.0.1:11434` | Where Ollama listens.                                                                                                                             |
@@ -117,8 +146,8 @@ All settings are environment variables, validated at startup with [t3-env](https
 | Method | Path                   | Purpose                                                                                     |
 | ------ | ---------------------- | ------------------------------------------------------------------------------------------- |
 | `POST` | `/v1/chat/completions` | OpenAI chat completions. Extension: `mode`.                                                 |
-| `GET`  | `/v1/models`           | The configured model.                                                                       |
-| `GET`  | `/health`              | Ollama reachable, model loaded, queue depth.                                                |
+| `GET`  | `/v1/models`           | The configured models.                                                                      |
+| `GET`  | `/health`              | Who can answer, model loaded, queue depth.                                                  |
 | `POST` | `/v1/route`            | Router decision for a request body, without generating.                                     |
 | `POST` | `/v1/inspect`          | Router decision **and** the exact payload that would be sent to Ollama, without generating. |
 
@@ -235,15 +264,16 @@ Always the OpenAI envelope:
 { "error": { "message": "…", "type": "upstream_error", "code": "tool_call_invalid", "details": { … } } }
 ```
 
-| Status | Code                                                               | When                                                           |
-| ------ | ------------------------------------------------------------------ | -------------------------------------------------------------- |
-| 400    | `invalid_request_error`, `invalid_json`, `context_length_exceeded` | Validation.                                                    |
-| 401    | `invalid_api_key`                                                  | `API_KEY` set and header missing or wrong.                     |
-| 413    | `request_too_large`                                                | Body over 2 MB.                                                |
-| 499    | `client_closed_request`                                            | Client disconnected while waiting or generating.               |
-| 502    | `tool_call_invalid`, `structured_output_invalid`, `upstream_error` | Model output failed validation twice; Ollama returned 4xx/5xx. |
-| 503    | `upstream_unavailable`, `queue_timeout`                            | Ollama unreachable; queue wait exceeded.                       |
-| 504    | `upstream_timeout`                                                 | Ollama exceeded `UPSTREAM_TIMEOUT_MS`.                         |
+| Status | Code                                                                                   | When                                                                             |
+| ------ | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 400    | `invalid_request_error`, `invalid_json`, `context_length_exceeded`                     | Validation.                                                                      |
+| 401    | `invalid_api_key`                                                                      | `API_KEY` set and header missing or wrong.                                       |
+| 413    | `request_too_large`                                                                    | Body over 2 MB.                                                                  |
+| 429    | `rate_limited`                                                                         | Every hosted model is over its limit, with `Retry-After` when known.             |
+| 499    | `client_closed_request`                                                                | Client disconnected while waiting or generating.                                 |
+| 502    | `tool_call_invalid`, `structured_output_invalid`, `upstream_error`, `upstream_refused` | Model output failed validation twice; Ollama or a hosted model returned 4xx/5xx. |
+| 503    | `upstream_unavailable`, `queue_timeout`                                                | Ollama unreachable; queue wait exceeded.                                         |
+| 504    | `upstream_timeout`                                                                     | Ollama exceeded `UPSTREAM_TIMEOUT_MS`.                                           |
 
 ## Client
 
@@ -382,6 +412,7 @@ Bind Ollama to `127.0.0.1` (the default `OLLAMA_BASE_URL` does this) and expose 
 ```bash
 bun run dev           # bun --watch
 bun examples/04-tool-call-round-trip.ts   # runnable use cases, see examples/README.md
+bun test              # hosted models, against scripted providers
 bun run typecheck     # strict TypeScript
 bun run format        # prettier --write
 ```

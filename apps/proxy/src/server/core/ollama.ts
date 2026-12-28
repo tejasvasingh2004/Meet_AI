@@ -1,4 +1,5 @@
 import { ProxyError, isProxyError } from './errors.js';
+import type { ToolChoice } from './mapping.js';
 
 /** Subset of Ollama's native `/api/chat` types that the proxy uses. */
 export interface OllamaToolCall {
@@ -33,6 +34,8 @@ export interface OllamaChatRequest {
   tools?: unknown[];
   options?: OllamaOptions;
   keep_alive?: string;
+  /** Only for hosted models: Ollama has no such field, there a forced call is a `format`. */
+  tool_choice?: ToolChoice;
 }
 
 export interface OllamaChatChunk {
@@ -55,9 +58,14 @@ export interface OllamaRunningModel {
   context_length?: number;
 }
 
-export interface OllamaClient {
+/** All a completion needs, whoever answers it. */
+export interface ChatClient {
   chat(req: OllamaChatRequest, signal?: AbortSignal): Promise<OllamaChatChunk>;
   chatStream(req: OllamaChatRequest, signal?: AbortSignal): AsyncIterable<OllamaChatChunk>;
+}
+
+/** The local server, which also has a process and a model in memory to look after. */
+export interface OllamaClient extends ChatClient {
   version(signal?: AbortSignal): Promise<string>;
   ps(signal?: AbortSignal): Promise<OllamaRunningModel[]>;
   /** Load a model into memory without generating. */

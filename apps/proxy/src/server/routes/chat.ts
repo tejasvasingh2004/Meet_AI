@@ -1,5 +1,6 @@
 import { Router, type Response } from 'express';
 import type { AppContext } from '../app.js';
+import { servedModels } from '../config.js';
 import { runChatCompletion, type CompletionResult, type StreamDelta } from '../core/completion.js';
 import { ProxyError } from '../core/errors.js';
 import {
@@ -80,6 +81,7 @@ export function chatRouter(ctx: AppContext): Router {
           {
             ...base,
             status: 200,
+            model: result.model,
             mode_requested: result.meta.mode_requested,
             mode_used: result.meta.mode_used,
             router_rule: result.meta.router.rule,
@@ -152,7 +154,7 @@ export function chatRouter(ctx: AppContext): Router {
     signal: AbortSignal,
   ): Promise<CompletionResult> {
     const result = await runChatCompletion(ctx, body, decision, signal);
-    res.json(buildCompletion({ id, created, model: config.MODEL, ...result }));
+    res.json(buildCompletion({ id, created, ...result }));
     return result;
   }
 
@@ -164,12 +166,14 @@ export function chatRouter(ctx: AppContext): Router {
     decision: RouteDecision,
     signal: AbortSignal,
   ): Promise<CompletionResult> {
+    // Who answers is known at the end; until then a chunk names the first choice.
+    const model = servedModels(config)[0] ?? config.MODEL;
     const chunk = (delta: ChunkDelta, extra: Partial<Parameters<typeof buildChunk>[0]> = {}) =>
-      sse.data(buildChunk({ id, created, model: config.MODEL, delta, ...extra }));
+      sse.data(buildChunk({ id, created, model, delta, ...extra }));
 
     chunk({ role: 'assistant' });
     const result = await runChatCompletion(ctx, body, decision, signal, (d: StreamDelta) => chunk(toChunkDelta(d)));
-    chunk({}, { finishReason: result.finishReason, usage: result.usage, meta: result.meta });
+    chunk({}, { model: result.model, finishReason: result.finishReason, usage: result.usage, meta: result.meta });
     sse.done();
     return result;
   }

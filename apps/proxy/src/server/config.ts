@@ -10,6 +10,49 @@ const bool = (fallback: boolean) =>
 const str = (fallback: string) => z.string().min(1).default(fallback);
 const optionalStr = z.string().min(1).optional();
 
+/** One model of an OpenAI-compatible provider. See core/hosted.ts. */
+export interface HostedModel {
+  /** Up to and including the version, e.g. `https://api.example.com/v1`; no trailing slash. */
+  baseUrl: string;
+  model: string;
+  apiKey: string;
+  /** The `reasoning_effort` to send for each of the proxy's modes. Unset = send none. */
+  effort?: { fast: string; thinking: string };
+}
+
+/** The local Ollama, or a hosted model. */
+export type Upstream = 'ollama' | HostedModel;
+
+const UPSTREAM_FORMAT = '"ollama" or "<base URL>|<model>|<variable holding the key>[|<fast effort>/<thinking effort>]"';
+
+/** The key is named, not written: a list of providers can then be shown, logged or committed. */
+function parseUpstream(entry: string, env: Record<string, string | undefined>): Upstream {
+  if (entry === 'ollama') return 'ollama';
+  const [baseUrl = '', model, keyName, effort, ...rest] = entry.split('|').map((part) => part.trim());
+  const [fast, thinking] = effort?.split('/') ?? [];
+  if (!URL.canParse(baseUrl) || !model || !keyName || rest.length || (effort && !(fast && thinking))) {
+    throw new Error(`"${entry}" is not ${UPSTREAM_FORMAT}`);
+  }
+  const apiKey = env[keyName];
+  if (!apiKey) throw new Error(`${model} takes its key from ${keyName}, which is not set`);
+  return {
+    baseUrl: baseUrl.replace(/\/+$/, ''),
+    model,
+    apiKey,
+    ...(fast && thinking ? { effort: { fast, thinking } } : {}),
+  };
+}
+
+const upstreams = (env: Record<string, string | undefined>) =>
+  str('ollama').transform((list, ctx): Upstream[] => {
+    try {
+      return list.split(',').map((entry) => parseUpstream(entry.trim(), env));
+    } catch (err) {
+      ctx.addIssue({ code: 'custom', message: err instanceof Error ? err.message : String(err) });
+      return z.NEVER;
+    }
+  });
+
 function buildEnv(runtimeEnv: Record<string, string | undefined>) {
   return createEnv({
     server: {
@@ -20,6 +63,9 @@ function buildEnv(runtimeEnv: Record<string, string | undefined>) {
       LOG_FORMAT: z.enum(['pretty', 'json', 'auto']).default('auto'),
       /** Include the prompt and an answer preview in request logs. Set false if logs must not hold user content. */
       LOG_CONTENT: bool(true),
+
+      /** Who answers, in order of preference; comma-separated. See README "Hosted models". */
+      UPSTREAMS: upstreams(runtimeEnv),
 
       OLLAMA_MANAGED: bool(true),
       OLLAMA_BIN: str('ollama'),
@@ -59,6 +105,10 @@ function buildEnv(runtimeEnv: Record<string, string | undefined>) {
 }
 
 export type Config = ReturnType<typeof buildEnv>;
+
+/** Every model that may answer, first choice first. */
+export const servedModels = (config: Config): string[] =>
+  config.UPSTREAMS.map((upstream) => (upstream === 'ollama' ? config.MODEL : upstream.model));
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
   return buildEnv(env);

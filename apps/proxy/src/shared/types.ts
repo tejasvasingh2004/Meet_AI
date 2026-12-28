@@ -139,6 +139,8 @@ export interface Health {
   ollama: { reachable: boolean; version: string | null; managed: boolean; pid: number | null };
   model: { name: string; loaded: boolean; size_vram: number | null; context_length: number | null };
   queue: { waiting: number; running: number; concurrency: number };
+  /** Only when the proxy is set up with more than its own Ollama: who answers, first choice first. */
+  upstreams?: Array<{ model: string; available: boolean }>;
 }
 
 export interface ErrorEnvelope {

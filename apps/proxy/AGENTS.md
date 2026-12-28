@@ -18,6 +18,10 @@ gets three things the raw model does not reliably give:
 3. **Structured output that always validates** — `response_format` mapped to
    Ollama's `format`, validated with ajv, one retry, then a 502.
 
+Where there is no GPU, `UPSTREAMS` puts hosted OpenAI-compatible models in
+Ollama's place, or behind it. Ollama alone is the default, and that path must
+stay exactly as it is without the variable.
+
 The proxy also boots and supervises `ollama serve` itself so the inference
 tuning (context length, KV cache type, flash attention, parallelism, GPU
 layers) lives in this repo's `.env`, not in a system service.
@@ -46,6 +50,8 @@ src/
     routes/           thin HTTP handlers; no business logic
     core/
       ollama.ts       native /api/chat client (stream + non-stream) + error mapping
+      hosted.ts       the same interface over an OpenAI-compatible provider
+      fallback.ts     several of either, asked in order; who is resting after a failure
       supervisor.ts   spawn/wait/restart/stop the managed `ollama serve`
       keepawake.ts    periodic one-token touch so a laptop GPU never runtime-suspends
       mapping.ts      request validation (zod) and response builders, typed
@@ -74,7 +80,11 @@ what the server and client must adjust.
 - TypeScript strict, ESM, [Bun](https://bun.sh) 1.1+. Relative imports end in `.js`.
 - Under ten runtime dependencies. Add one only if it replaces >100 lines.
 - Routes do HTTP only: parse, call `core/`, write. Logic lives in `core/`.
-- Every upstream call goes through `OllamaClient` so the upstream can be swapped or faked.
+- Every completion goes through `ChatClient`, so who answers can be swapped or
+  faked. `OllamaClient` adds what only a local server has: version, loaded
+  models, preloading.
+- Nothing outside `hosted.ts` knows a provider's name or quirks, and a
+  provider's own error text goes to the log, never to the caller.
 - Errors are thrown as `ProxyError(status, code, message)` and rendered by
   the error middleware. Never `res.status(...).json(...)` an error by hand.
 - Proxy-specific response fields live under `meetiq` and the `x-meetiq-*`
@@ -85,7 +95,7 @@ what the server and client must adjust.
   Do not scatter
   `log.info` through the pipeline. `debug` is fine anywhere.
 - Prefer small pure functions over classes with state. Long-lived
-  state lives only in the queue, the Ollama client and the supervisor; the
+  state lives only in the queue, the fallback client and the supervisor; the
   per-request classes (`ThinkSplitter`, `SseWriter`) hold no state beyond one
   request.
 
@@ -94,12 +104,14 @@ what the server and client must adjust.
 ```
 bun run typecheck                 # strict TypeScript
 bun examples/<name>.ts            # against a running proxy (bun run dev)
+bun test                          # hosted.ts and fallback.ts
 ```
 
-There is no unit-test suite. Verify behaviour with the scripts in
-`examples/` (one per use case), `POST /v1/inspect` (exact upstream payload)
-or `debug: true` on a request. `test.ts` in the repo root is gitignored for
-personal experiments.
+`bun test` covers hosted models and the fallback between them, against scripted
+providers, because nobody has an account with every one of them. The rest has no
+unit tests: verify it with the scripts in `examples/` (one per use case), `POST
+/v1/inspect` (exact upstream payload) or `debug: true` on a request. `test.ts` in
+the repo root is gitignored for personal experiments.
 
 ## Changing behaviour safely
 

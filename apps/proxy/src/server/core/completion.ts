@@ -11,7 +11,7 @@ import {
   type ToolChoice,
 } from './mapping.js';
 import type { FinishReason, ToolCall, ToolParse } from '../../shared/types.js';
-import type { OllamaClient, OllamaMessage } from './ollama.js';
+import type { ChatClient, OllamaMessage } from './ollama.js';
 import { requestedMode, type RouteDecision } from './router.js';
 import { resolveFormat, validateStructuredOutput } from './structured.js';
 import { runTurn, turnRequest, type Delta, type Mode, type TurnInput, type TurnResult } from './thinking.js';
@@ -33,7 +33,7 @@ import {
 import { estimateTokens } from '../util/tokens.js';
 
 export interface CompletionDeps {
-  client: OllamaClient;
+  client: ChatClient;
   config: Config;
   ajv: Ajv;
 }
@@ -114,6 +114,7 @@ function planCompletion(req: ChatRequest, config: Config, decision: RouteDecisio
       options: requestOptions(req, config),
       ...(modelTools ? { tools: modelTools } : {}),
       ...(format ? { format } : {}),
+      ...(forcedChoice ? { toolChoice: forcedChoice } : {}),
     },
   };
 }
@@ -291,6 +292,7 @@ export async function runChatCompletion(
   }
 
   return {
+    model: turn.model,
     content,
     reasoning,
     toolCalls,
