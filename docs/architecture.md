@@ -201,8 +201,8 @@ The design:
   as an error result (so it can retry), never thrown. Call counting happens
   there too, generically. `extraction.ts` names no tool.
 - **The terminal tool is a distinct type.** `defineTerminalTool` has no
-  handler. `submit_propositions` is a tool only because this proxy cannot
-  combine `response_format` with `tools`; it is the loop's exit condition
+  handler. `submit_propositions` is a tool so that the model can look things
+  up first and still end in one checked shape; it is the loop's exit condition
   and its arguments are the output. Its `parameters` are
   `z.object({ propositions: z.array(ExtractedProposition) })` and the loop
   validates the model's final call against it — the model's submission
@@ -223,22 +223,27 @@ Result: adding a tool is a new file under `src/tools/` and one entry in
 
 ## 6. The proxy
 
-`apps/proxy` is a dumb, stateless endpoint on a 4 GB GPU with an 8192-token
-window. That is a constraint the whole design bends around:
+`apps/proxy` is a dumb, stateless endpoint in front of a small GPU, with an
+8192-token window. That is a constraint the whole design bends around:
 
 - Extraction works on windows sized by speaking time, not whole meetings.
 - Reference resolution runs as an isolated side call that returns a
   compact answer, so the main conversation never grows by raw transcript.
 - Retrieval, embeddings, memory and state never run there. The embedding
-  model runs as its own service on a different machine.
+  model is a service of its own, which the API asks directly, even when the
+  same Ollama serves both.
 - Units 2 and 4 may call it through `@meetai/proxy/client` (a dependency-free
   client published through the proxy's `exports` map). Unit 3 has no
   reason to; unit 1 reaches it only through `Extractor`/`Answerer`; unit 5
   never.
 
-Nothing under `apps/proxy/` is modified by meetAI. It keeps its own
-`LICENSE`, `AGENTS.md`, style and tsconfig because it is a separate
-published repository that happens to be mirrored in.
+Where there is no GPU, the proxy can ask hosted models instead (`UPSTREAMS`).
+Nobody else notices: the wire contract is the same, and an answer says which
+model wrote it.
+
+Nothing under `apps/proxy/` knows about meetAI: no prompts, schemas or
+transcripts of ours. It keeps its own `LICENSE`, `AGENTS.md`, style and
+tsconfig because it is usable on its own.
 
 ## 7. Dependencies
 
@@ -267,10 +272,9 @@ Considered and not added:
 - **Express** (the old `apps/api/README.md` suggested it). Nine JSON
   endpoints do not need a framework; `Bun.serve` plus a 20-line matcher is
   the skeleton. Add it if middleware needs appear, and say why here.
-- **An ORM / a database driver.** The database for *memory* is still not
-  chosen; its stores are interfaces and the first implementation is `Map`s.
-  The *index* now speaks Postgres, and `Bun.sql` is the driver there — no
-  ORM; the SQL is written once, in one file.
+- **An ORM / a database driver.** The index and the records are both in
+  Postgres, and `Bun.sql` is the driver — no ORM; each unit's SQL is written
+  once, behind its interface.
 - **BullMQ / Redis.** One API process and a GPU that serves two requests
   at a time do not need a distributed queue. An in-process queue is the
   prototype; the job record is the contract, so a real queue can replace it
@@ -278,29 +282,29 @@ Considered and not added:
 - **A Gemini SDK.** The scratch embedding scripts called a hosted API the
   kickoff decided against; deleted (findings kept).
 
-## 8. Where things run for the demo
+## 8. Where things run
 
 ```
-Nitro 5 (Debian, RTX 3050 4 GB)     apps/proxy  →  Ollama / Qwen3.5-4B
-Mac (M5, 16 GB)                     apps/api (the index runs embedded inside it by default, or in a
-                                    local Postgres when DATABASE_URL is set), the embedding service
-Browser                             apps/web (Vite dev server or a static build)
+bun run demo, on one machine
+  apps/proxy   →  Ollama / Qwen3.5-4B, on the GPU
+  apps/api     →  serves the built apps/web too; asks the same Ollama for embeddings
+  Postgres     →  with pgvector, in Docker
+
+online, from the Dockerfile
+  one container   apps/proxy (hosted models), apps/api and the built apps/web
+  Postgres        with pgvector, wherever the host offers it
 ```
 
-Each app has its own `.env`. There is no root `.env`.
+`scripts/serve.ts` starts the proxy and the API together in both cases. Each app
+has its own `.env`. There is no root `.env`.
 
 ## 9. Open decisions (need a human)
 
-1. **Database for memory.** The vector-store half is decided: retrieval
-   chose Postgres + pgvector for the index (unit 4's call, by its own
-   README's rule), on the Postgres server at `DATABASE_URL` — required, in
-   development too. What is still open is whether memory's four stores go
-   into the same Postgres — the kickoff's "claims and vectors in one
-   place". Recommendation: they should, so one `DATABASE_URL` serves both
-   and a proposition and its vector are one transaction away from each
-   other. Unit 3 decides after the in-memory version has run a real meeting.
-2. **Embedding model.** Unit 4 picks from the MTEB Retrieval column; the
-   prior Gemini findings say 768-d and matched task types.
+1. **Decided: the database for memory.** The same Postgres as the index, so one
+   `DATABASE_URL` serves both.
+2. **Decided: the embedding model.** `qwen3-embedding:0.6b` at 768 dimensions,
+   measured in `packages/retrieval/README.md`. `gemini-embedding-001` where
+   there is no GPU.
 3. **Who owns answer generation.** This document puts it in unit 2 (it owns
    every prompt) with retrieval returning ids only. If the team would rather
    unit 4 own the whole RAG path including the answer prompt, move
