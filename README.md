@@ -112,7 +112,6 @@ docs/           product spec, architecture, audit, work split
 - [`docs/architecture.md`](docs/architecture.md) — the module boundaries, and why they are where they are
 - [`docs/audit.md`](docs/audit.md) — an honest review of the codebase, including known bugs
 - [`docs/work-split.md`](docs/work-split.md) — how the work divides across the team
-- [`CLAUDE.md`](CLAUDE.md) — conventions for anyone, or anything, writing code here
 
 ## License
 
