@@ -6,6 +6,7 @@
 
 export { HttpEmbedder, type HttpEmbedderOptions } from "./embedder.ts";
 export { GeminiEmbedder, type GeminiEmbedderOptions } from "./embedders/gemini.ts";
+export { QuestionCache } from "./embedders/question-cache.ts";
 export { PropositionIndexer } from "./indexer.ts";
 export { HybridSearcher, scoreFloor, type HybridSearcherOptions } from "./searcher.ts";
 export { openIndex } from "./store/pg.ts";
