@@ -1,0 +1,1113 @@
+{
+  "progress": {
+    "done": 23,
+    "total": 23
+  },
+  "claims": [
+    {
+      "text": "The target group for the product is fifteen to thirty-five years old.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          10
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:36:24.098Z",
+      "id": "ES2002c.w0.p0"
+    },
+    {
+      "text": "The product will use non-rechargeable battery power.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          10
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:36:24.098Z",
+      "id": "ES2002c.w0.p1"
+    },
+    {
+      "text": "Audio-visual and other functions are grouped into categories.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          10
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:36:24.098Z",
+      "id": "ES2002c.w0.p2"
+    },
+    {
+      "text": "Market research found that consumers want a fancy look and feel for the television remote control, not a functional one.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          36
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:36:39.335Z",
+      "id": "ES2002c.w1.p0"
+    },
+    {
+      "text": "The project plan should align with market trends showing consumer preference for aesthetic design over functionality in TV remotes.",
+      "type": "rationale",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          36
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:36:39.335Z",
+      "id": "ES2002c.w1.p1"
+    },
+    {
+      "text": "The product must be innovative.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          41
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:36:54.216Z",
+      "id": "ES2002c.w2.p0"
+    },
+    {
+      "text": "The product should have ease of use (user-friendly).",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          41
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:36:54.216Z",
+      "id": "ES2002c.w2.p1"
+    },
+    {
+      "text": "Innovation should contribute to the look and feel rather than functionality.",
+      "type": "rationale",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          41
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:36:54.216Z",
+      "id": "ES2002c.w2.p2"
+    },
+    {
+      "text": "Style should be a top priority when designing remote controls sold to target customers.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          47,
+          48
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:14.447Z",
+      "id": "ES2002c.w3.p0"
+    },
+    {
+      "text": "The design must include innovative and cutting-edge technology/technology features.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          48
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:14.447Z",
+      "id": "ES2002c.w3.p1"
+    },
+    {
+      "text": "Ease of use has to be insured throughout the product experience.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          48
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:14.447Z",
+      "id": "ES2002c.w3.p2"
+    },
+    {
+      "text": "The remote control should have soft, spongy materials that are ergonomic and friendly to handle.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          47
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:14.447Z",
+      "id": "ES2002c.w3.p3"
+    },
+    {
+      "text": "The design should not be too much like an Apple product (e.g., apple-shaped).",
+      "type": "constraint",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          47,
+          48
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:14.447Z",
+      "id": "ES2002c.w3.p4"
+    },
+    {
+      "text": "Current remote controls are big bricks with many buttons all over them.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          75
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:47.584Z",
+      "id": "ES2002c.w5.p0"
+    },
+    {
+      "text": "Existing remote controls are not attractive to look at and uncomfortable to hold.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          73,
+          75
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:47.584Z",
+      "id": "ES2002c.w5.p1"
+    },
+    {
+      "text": "Current remote controls are easily lost because they're big bricks.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          75
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:47.584Z",
+      "id": "ES2002c.w5.p2"
+    },
+    {
+      "text": "Existing remote controls tend to be very dark colors, making them hard to see in shadowy places like the side of couches.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          75
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:37:47.584Z",
+      "id": "ES2002c.w5.p3"
+    },
+    {
+      "text": "The stand-by button should be red so users can identify with it.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          77
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:08.222Z",
+      "id": "ES2002c.w6.p0"
+    },
+    {
+      "text": "Remote control buttons should be large and easy to press/comfortable.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          77
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:08.222Z",
+      "id": "ES2002c.w6.p1"
+    },
+    {
+      "text": "Avoid confusing designs where up/down volume buttons both have 'V' on them (e.g., the up button looks like it should be a down button).",
+      "type": "constraint",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          77
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:08.222Z",
+      "id": "ES2002c.w6.p2"
+    },
+    {
+      "text": "If corporate color scheme allows, use very bright colors for remote controls so they can be easily identified.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          77
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:08.222Z",
+      "id": "ES2002c.w6.p3"
+    },
+    {
+      "text": "Extra features beyond the basic ones should be hidden and not visible without special effort to open them.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          90
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:08.222Z",
+      "id": "ES2002c.w6.p4"
+    },
+    {
+      "text": "If voice activation is used, there should always be a button as an alternative (possibly in the opened section).",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          90
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:08.222Z",
+      "id": "ES2002c.w6.p5"
+    },
+    {
+      "text": "Avoid a big square block look in the UI.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          92
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:26.089Z",
+      "id": "ES2002c.w7.p0"
+    },
+    {
+      "text": "Voice control should confirm any action taken when asked questions by users.",
+      "type": "commitment",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          95
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:26.089Z",
+      "id": "ES2002c.w7.p1"
+    },
+    {
+      "text": "Cost, complexity, and size are factors that will impact the device.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 8,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          123
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:44.792Z",
+      "id": "ES2002c.w8.p0"
+    },
+    {
+      "text": "The available components include buttons, a wheel (mouse scroll wheel), and an LCD display.",
+      "type": "ownership",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 8,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          129
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:44.792Z",
+      "id": "ES2002c.w8.p1"
+    },
+    {
+      "text": "The case can be flat or curved.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 8,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          134
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:44.792Z",
+      "id": "ES2002c.w8.p2"
+    },
+    {
+      "text": "Different types of materials cannot be used in combination for the case.",
+      "type": "constraint",
+      "speaker": "Industrial Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002c",
+      "windowIndex": 8,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          134
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:38:44.792Z",
+      "id": "ES2002c.w8.p3"
+    },
+    {
+      "text": "There are restrictions on using rubber for power source type.",
+      "type": "constraint",
+      "speaker": "Industrial Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002c",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          139
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:01.459Z",
+      "id": "ES2002c.w9.p0"
+    },
+    {
+      "text": "There are restrictions on the shape of things when using titanium.",
+      "type": "constraint",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          139
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:01.459Z",
+      "id": "ES2002c.w9.p1"
+    },
+    {
+      "text": "Only one power source can be used for the remote control unit.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.8,
+      "meetingId": "ES2002c",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          139,
+          144,
+          147
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:01.459Z",
+      "id": "ES2002c.w9.p2"
+    },
+    {
+      "text": "A battery is needed for the remote control because people don't want devices that only do one thing.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          154,
+          157,
+          166
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:33.396Z",
+      "id": "ES2002c.w10.p0"
+    },
+    {
+      "text": "Solar powered cell may not work well in Europe or countries with seasons, as half the year would have no sun.",
+      "type": "risk",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          154
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:33.396Z",
+      "id": "ES2002c.w10.p1"
+    },
+    {
+      "text": "Kinetic energy could be used for movement-based activation (shake it, knock it to light up), similar to stress balls that bounce and light up when bounced.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.6,
+      "meetingId": "ES2002c",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          157
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:33.396Z",
+      "id": "ES2002c.w10.p2"
+    },
+    {
+      "text": "The remote control should be comfortable to hold and small/slim but not too small like a phone.",
+      "type": "constraint",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          166
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:33.396Z",
+      "id": "ES2002c.w10.p3"
+    },
+    {
+      "text": "Fewer components reduce cost, increase profit, improve time to market, and simplify development/design/debugging (production consideration).",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.7,
+      "meetingId": "ES2002c",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          172
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:33.396Z",
+      "id": "ES2002c.w10.p4"
+    },
+    {
+      "text": "The titanium case must be square and cannot be curved.",
+      "type": "constraint",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 11,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          175
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:48.645Z",
+      "id": "ES2002c.w11.p0"
+    },
+    {
+      "text": "A rubber case cannot have solar panels.",
+      "type": "constraint",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 11,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          175
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:39:48.645Z",
+      "id": "ES2002c.w11.p1"
+    },
+    {
+      "text": "The remote control buttons should illuminate/glow when touched or picked up in the dark, similar to a phone's backlight.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 12,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          195
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:40:14.978Z",
+      "id": "ES2002c.w12.p0"
+    },
+    {
+      "text": "People will charge their remotes every few days if they don't have really good battery life (compared to phones that charge once a week).",
+      "type": "rationale",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 12,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          201
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:40:14.978Z",
+      "id": "ES2002c.w12.p1"
+    },
+    {
+      "text": "The meeting has about fifteen minutes remaining and the goal is to reach decisions on product concepts.",
+      "type": "deadline",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 12,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          213
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:40:14.978Z",
+      "id": "ES2002c.w12.p2"
+    },
+    {
+      "text": "The product should have a curvy shape that sits comfortably in the hand.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002c",
+      "windowIndex": 13,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          221,
+          223
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:40:29.318Z",
+      "id": "ES2002c.w13.p0"
+    },
+    {
+      "text": "A bright color is recommended for visibility/recognition purposes.",
+      "type": "rationale",
+      "speaker": "Project Manager",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 13,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          224,
+          226
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:40:29.318Z",
+      "id": "ES2002c.w13.p1"
+    },
+    {
+      "text": "Marketing suggests using yellow, lime, or lemon colors as a theme inspired by the series.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.7,
+      "meetingId": "ES2002c",
+      "windowIndex": 14,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          234
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:40:44.799Z",
+      "id": "ES2002c.w14.p0"
+    },
+    {
+      "text": "Project Manager mentions incorporating plastic and rubber materials for comfort/warmth to touch, like shock-resistant mobile phones.",
+      "type": "rationale",
+      "speaker": "Project Manager",
+      "confidence": 0.65,
+      "meetingId": "ES2002c",
+      "windowIndex": 14,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          244
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:40:44.799Z",
+      "id": "ES2002c.w14.p1"
+    },
+    {
+      "text": "The remote control will have a snowman shape trademark.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 15,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          267
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:04.189Z",
+      "id": "ES2002c.w15.p0"
+    },
+    {
+      "text": "The color scheme should include yellow somewhere in the design.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 15,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          268
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:04.189Z",
+      "id": "ES2002c.w15.p1"
+    },
+    {
+      "text": "UI Designer suggests a yellow background with bold colored buttons for better visual contrast.",
+      "type": "commitment",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 15,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          270
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:04.189Z",
+      "id": "ES2002c.w15.p2"
+    },
+    {
+      "text": "There will be no LCD display on the remote control.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 16,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          287,
+          296
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:20.118Z",
+      "id": "ES2002c.w16.p0"
+    },
+    {
+      "text": "The remote control does not need a talk-back feature to communicate with the user.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 16,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          287
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:20.118Z",
+      "id": "ES2002c.w16.p1"
+    },
+    {
+      "text": "The remote control has three sets of functionalities organized into head, body, and inside the snowman.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          300
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:37.199Z",
+      "id": "ES2002c.w17.p0"
+    },
+    {
+      "text": "Advanced functions should be hidden inside the snowman, basic ones on front.",
+      "type": "decision",
+      "speaker": "UI Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          301
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:37.199Z",
+      "id": "ES2002c.w17.p1"
+    },
+    {
+      "text": "The remote control uses a hybrid power system with both battery and kinetic energy support.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.8,
+      "meetingId": "ES2002c",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          311,
+          316
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:37.199Z",
+      "id": "ES2002c.w17.p2"
+    },
+    {
+      "text": "Kinetic charging requires the user to move the device, unlike watches that always charge automatically.",
+      "type": "risk",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          312,
+          316
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:41:37.199Z",
+      "id": "ES2002c.w17.p3"
+    },
+    {
+      "text": "The remote control should be small in size.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 18,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          319,
+          326,
+          330
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:42:12.329Z",
+      "id": "ES2002c.w18.p0"
+    },
+    {
+      "text": "Backlighting the buttons is being considered as a design feature to achieve high-tech user-friendly goals.",
+      "type": "open_question",
+      "speaker": "Project Manager",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 18,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          330
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:42:12.329Z",
+      "id": "ES2002c.w18.p1"
+    },
+    {
+      "text": "A clear case with glowing yellow elements that are visible but subtle in the dark is being discussed.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002c",
+      "windowIndex": 18,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          335
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:42:12.329Z",
+      "id": "ES2002c.w18.p2"
+    },
+    {
+      "text": "They have committed themselves to achieving simplicity in the remote control design.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 19,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          351
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:42:43.716Z",
+      "id": "ES2002c.w19.p0"
+    },
+    {
+      "text": "The case will be yellow and transparent, with lights that can glow through it.",
+      "type": "commitment",
+      "speaker": "Industrial Designer",
+      "confidence": 0.7,
+      "meetingId": "ES2002c",
+      "windowIndex": 19,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          340,
+          349
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:42:43.716Z",
+      "id": "ES2002c.w19.p1"
+    },
+    {
+      "text": "The project will incorporate a jog dial in the remote control design.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002c",
+      "windowIndex": 20,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          380
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:43:00.873Z",
+      "id": "ES2002c.w20.p0"
+    },
+    {
+      "text": "There is no opposition to incorporating a jog dial into the remote control design.",
+      "type": "ownership",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002c",
+      "windowIndex": 20,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          380
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:43:00.873Z",
+      "id": "ES2002c.w20.p1"
+    },
+    {
+      "text": "The jog dial may not fit well with hand placement and could get bumped.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.8,
+      "meetingId": "ES2002c",
+      "windowIndex": 21,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          394
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:43:34.712Z",
+      "id": "ES2002c.w21.p0"
+    },
+    {
+      "text": "A flat, spinable jog dial was suggested as an alternative to avoid needing a user's hand on it.",
+      "type": "commitment",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002c",
+      "windowIndex": 21,
+      "evidence": {
+        "meetingId": "ES2002c",
+        "lineIndexes": [
+          393,
+          404,
+          405
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:43:34.712Z",
+      "id": "ES2002c.w21.p1"
+    }
+  ]
+}

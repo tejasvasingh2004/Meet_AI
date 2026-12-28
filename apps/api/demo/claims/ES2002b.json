@@ -1,0 +1,1044 @@
+{
+  "progress": {
+    "done": 22,
+    "total": 22
+  },
+  "claims": [
+    {
+      "text": "The company has decided that teletext should not be included in remote control functionality because it's outdated due to internet popularity.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          4
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:18.547Z",
+      "id": "ES2002b.w0.p0"
+    },
+    {
+      "text": "The remote control will only be used for the television, not VCR or DVD devices.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          4
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:18.547Z",
+      "id": "ES2002b.w0.p1"
+    },
+    {
+      "text": "Corporate colour and slogan must be implemented in the new design.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          4
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:18.547Z",
+      "id": "ES2002b.w0.p2"
+    },
+    {
+      "text": "Remote control should not worry about teletext functionality.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.8,
+      "meetingId": "ES2002b",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          13
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:35.280Z",
+      "id": "ES2002b.w1.p0"
+    },
+    {
+      "text": "Remote control should only control T_V_ (TV).",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.8,
+      "meetingId": "ES2002b",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          13
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:35.280Z",
+      "id": "ES2002b.w1.p1"
+    },
+    {
+      "text": "Remote control design should incorporate company colour and slogan.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.75,
+      "meetingId": "ES2002b",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          13
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:35.280Z",
+      "id": "ES2002b.w1.p2"
+    },
+    {
+      "text": "The remote control should have advanced functions hidden in a drawer from the bottom.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.7,
+      "meetingId": "ES2002b",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          30
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:50.929Z",
+      "id": "ES2002b.w2.p0"
+    },
+    {
+      "text": "Project Manager will discuss for at most five minutes.",
+      "type": "constraint",
+      "speaker": "Project Manager",
+      "confidence": 0.8,
+      "meetingId": "ES2002b",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          32
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:50.929Z",
+      "id": "ES2002b.w2.p1"
+    },
+    {
+      "text": "The remote control must have on/off function.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          48
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:31:09.464Z",
+      "id": "ES2002b.w3.p0"
+    },
+    {
+      "text": "The remote control must have channel up/down functions.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          48,
+          53
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:31:09.464Z",
+      "id": "ES2002b.w3.p1"
+    },
+    {
+      "text": "The remote control must have volume up/down functions.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          48
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:31:09.464Z",
+      "id": "ES2002b.w3.p2"
+    },
+    {
+      "text": "Individual channel selection is required for the product because nobody would buy a remote without it.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          53
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:31:09.464Z",
+      "id": "ES2002b.w3.p3"
+    },
+    {
+      "text": "The project must decide which functions are absolutely required versus optional.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 4,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          63
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:31:25.572Z",
+      "id": "ES2002b.w4.p0"
+    },
+    {
+      "text": "Required remote control features include: on/off, volume, channel control, and skip to certain channels with numbers.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 4,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          65
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:31:25.572Z",
+      "id": "ES2002b.w4.p1"
+    },
+    {
+      "text": "The design should have three or more groupings of controls - habitual ones in natural grip area, others available, and concealed options.",
+      "type": "rationale",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 4,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          67
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:31:25.572Z",
+      "id": "ES2002b.w4.p2"
+    },
+    {
+      "text": "The company vision is about fashion in electronics.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          123
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:31:52.059Z",
+      "id": "ES2002b.w6.p0"
+    },
+    {
+      "text": "Users dislike current remote controls because they find them ugly.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          124
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:10.812Z",
+      "id": "ES2002b.w7.p0"
+    },
+    {
+      "text": "Most users would spend more money for a fancy-looking remote control.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          124
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:10.812Z",
+      "id": "ES2002b.w7.p1"
+    },
+    {
+      "text": "Users find current remote controls frustrating because they get lost with them and take time to learn how to use them.",
+      "type": "risk",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          124,
+          128
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:10.812Z",
+      "id": "ES2002b.w7.p2"
+    },
+    {
+      "text": "Remote control design should be high-tech but easy-to-use, including features like voice recognition.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          124,
+          128
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:10.812Z",
+      "id": "ES2002b.w7.p3"
+    },
+    {
+      "text": "Controls should be grouped by function (e.g., audio vs visual) so it doesn't look like a big panel.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          128
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:10.812Z",
+      "id": "ES2002b.w7.p4"
+    },
+    {
+      "text": "The remote control should look good.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 8,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          133,
+          135
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:25.731Z",
+      "id": "ES2002b.w8.p0"
+    },
+    {
+      "text": "The remote control should be easy to use.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 8,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          133,
+          135
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:25.731Z",
+      "id": "ES2002b.w8.p1"
+    },
+    {
+      "text": "The company wants the product to be fashionable, sleek and trendy.",
+      "type": "rationale",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 8,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          133
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:25.731Z",
+      "id": "ES2002b.w8.p2"
+    },
+    {
+      "text": "The selling price for the remote control is twenty-five Euros.",
+      "type": "constraint",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          149
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:44.943Z",
+      "id": "ES2002b.w9.p0"
+    },
+    {
+      "text": "They need to decide on target audience by end of meeting.",
+      "type": "open_question",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          145
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:32:44.943Z",
+      "id": "ES2002b.w9.p1"
+    },
+    {
+      "text": "The target audience for the remote control is young professionals.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          175
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:01.393Z",
+      "id": "ES2002b.w10.p0"
+    },
+    {
+      "text": "If speech recognition is included, the target age range should be fifteen to thirty five years old.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.75,
+      "meetingId": "ES2002b",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          175
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:01.393Z",
+      "id": "ES2002b.w10.p1"
+    },
+    {
+      "text": "The target audience for the remote control is 15-35 year olds who use computers regularly.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.7,
+      "meetingId": "ES2002b",
+      "windowIndex": 11,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          182,
+          186
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:17.847Z",
+      "id": "ES2002b.w11.p0"
+    },
+    {
+      "text": "Speech recognition may be included if possible, but should not be committed to right now because it might not be simple or easy to use for the target audience.",
+      "type": "open_question",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 11,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          194
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:17.847Z",
+      "id": "ES2002b.w11.p1"
+    },
+    {
+      "text": "Speech recognition could be appealing to people with physical disabilities.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.8,
+      "meetingId": "ES2002b",
+      "windowIndex": 12,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          212
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:33.405Z",
+      "id": "ES2002b.w12.p0"
+    },
+    {
+      "text": "Existing speech recognition technology may require users to yell at the control for hours, indicating it wasn't particularly amazing.",
+      "type": "risk",
+      "speaker": "UI Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002b",
+      "windowIndex": 12,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          222
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:33.405Z",
+      "id": "ES2002b.w12.p1"
+    },
+    {
+      "text": "Incorporating speech recognition might be quite expensive.",
+      "type": "constraint",
+      "speaker": "UI Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002b",
+      "windowIndex": 12,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          212,
+          222,
+          226
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:33.405Z",
+      "id": "ES2002b.w12.p2"
+    },
+    {
+      "text": "The remote control must be able to change channels.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.7,
+      "meetingId": "ES2002b",
+      "windowIndex": 13,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          229
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:51.608Z",
+      "id": "ES2002b.w13.p0"
+    },
+    {
+      "text": "The remote control must be able to change volume.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.7,
+      "meetingId": "ES2002b",
+      "windowIndex": 13,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          229
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:51.608Z",
+      "id": "ES2002b.w13.p1"
+    },
+    {
+      "text": "A power source (battery) is required for the device.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 13,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          234
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:33:51.608Z",
+      "id": "ES2002b.w13.p2"
+    },
+    {
+      "text": "The user interface can accept input via button punch, voice talk, smile detection, or eye blink.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 14,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          239
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:07.007Z",
+      "id": "ES2002b.w14.p0"
+    },
+    {
+      "text": "The system includes logic to decide what the user is telling it based on inputs like pushing a power button.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002b",
+      "windowIndex": 14,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          239
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:07.007Z",
+      "id": "ES2002b.w14.p1"
+    },
+    {
+      "text": "The remote control has basic components: logic, transmitter, receiver, power - things users won't need to care about.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 15,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          266
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:25.435Z",
+      "id": "ES2002b.w15.p0"
+    },
+    {
+      "text": "Additional functionality can be added based on user interface requirements (e.g., voice recognition with microphone and V_R_ component).",
+      "type": "ownership",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002b",
+      "windowIndex": 15,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          258,
+          266
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:25.435Z",
+      "id": "ES2002b.w15.p1"
+    },
+    {
+      "text": "Making the remote control too complex would affect time-to-market.",
+      "type": "risk",
+      "speaker": "Project Manager",
+      "confidence": 0.8,
+      "meetingId": "ES2002b",
+      "windowIndex": 15,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          266,
+          276
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:25.435Z",
+      "id": "ES2002b.w15.p2"
+    },
+    {
+      "text": "The team is considering restricting themselves to traditional infrared transmission technology (which requires physical pointing).",
+      "type": "decision",
+      "speaker": "Industrial Designer",
+      "confidence": 0.7,
+      "meetingId": "ES2002b",
+      "windowIndex": 15,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          266
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:25.435Z",
+      "id": "ES2002b.w15.p3"
+    },
+    {
+      "text": "Infrared transmission has line-of-sight limitations that may block signals between the controller and TV device.",
+      "type": "risk",
+      "speaker": "Industrial Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002b",
+      "windowIndex": 16,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          278
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:45.095Z",
+      "id": "ES2002b.w16.p0"
+    },
+    {
+      "text": "The project should focus on T_V_ based on the new requirement spec.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 16,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          289
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:45.095Z",
+      "id": "ES2002b.w16.p1"
+    },
+    {
+      "text": "The controller can work at standard frequency to control several pieces of equipment from one controller.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 16,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          286
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:34:45.095Z",
+      "id": "ES2002b.w16.p2"
+    },
+    {
+      "text": "The product will target a 15-35 age bracket.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          299
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:01.160Z",
+      "id": "ES2002b.w17.p0"
+    },
+    {
+      "text": "The basic functions are: on/off, up/down channels, volume control, skip channel, and mute.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          302
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:01.160Z",
+      "id": "ES2002b.w17.p1"
+    },
+    {
+      "text": "Advanced features will be eliminated in favor of simplicity/basic functionality only.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.75,
+      "meetingId": "ES2002b",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          305
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:01.160Z",
+      "id": "ES2002b.w17.p2"
+    },
+    {
+      "text": "The product will use regular batteries, not rechargeable ones.",
+      "type": "constraint",
+      "speaker": "Industrial Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002b",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          292,
+          299
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:01.160Z",
+      "id": "ES2002b.w17.p3"
+    },
+    {
+      "text": "Controls should be categorized into three simple categories: audio controls, video controls, and device (for power on/off).",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 18,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          314
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:18.852Z",
+      "id": "ES2002b.w18.p0"
+    },
+    {
+      "text": "The control categorization will help with visualization.",
+      "type": "rationale",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002b",
+      "windowIndex": 18,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          314
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:18.852Z",
+      "id": "ES2002b.w18.p1"
+    },
+    {
+      "text": "The control categorization will help with component build.",
+      "type": "rationale",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002b",
+      "windowIndex": 18,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          314
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:18.852Z",
+      "id": "ES2002b.w18.p2"
+    },
+    {
+      "text": "The project will use three buckets (components, user interface, trend watching) for organizing discussions after lunch.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 19,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          326
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:35.723Z",
+      "id": "ES2002b.w19.p0"
+    },
+    {
+      "text": "Industrial Designer is responsible for thinking about the components concept in the next stage of work.",
+      "type": "ownership",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 19,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          326
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:35.723Z",
+      "id": "ES2002b.w19.p1"
+    },
+    {
+      "text": "UI Designer will focus on user interface design in the next stage of work.",
+      "type": "ownership",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 19,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          326
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:35.723Z",
+      "id": "ES2002b.w19.p2"
+    },
+    {
+      "text": "Marketing Expert is responsible for trend watching in the next stage of work.",
+      "type": "ownership",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 19,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          326
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:35.723Z",
+      "id": "ES2002b.w19.p3"
+    },
+    {
+      "text": "The remote control interface has an audio category for sound-related features.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 20,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          335,
+          344,
+          358
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:52.067Z",
+      "id": "ES2002b.w20.p0"
+    },
+    {
+      "text": "Audio includes bass settings and volume controls.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 20,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          344
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:52.067Z",
+      "id": "ES2002b.w20.p1"
+    },
+    {
+      "text": "The remote control interface has a video category for visual features like brightness, contrast, and colour adjustments.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002b",
+      "windowIndex": 20,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          351,
+          353,
+          358
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:52.067Z",
+      "id": "ES2002b.w20.p2"
+    },
+    {
+      "text": "The remote control interface has a device category for channel selection and power on/off functions.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002b",
+      "windowIndex": 20,
+      "evidence": {
+        "meetingId": "ES2002b",
+        "lineIndexes": [
+          335,
+          351
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:35:52.067Z",
+      "id": "ES2002b.w20.p3"
+    }
+  ]
+}

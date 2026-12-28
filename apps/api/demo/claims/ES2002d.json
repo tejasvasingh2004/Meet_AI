@@ -1,0 +1,1110 @@
+{
+  "progress": {
+    "done": 23,
+    "total": 23
+  },
+  "claims": [
+    {
+      "text": "The remote control will be snowman-shaped.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          0
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:10.828Z",
+      "id": "ES2002d.w0.p0"
+    },
+    {
+      "text": "There is no talk-back feature on the remote control.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          0
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:10.828Z",
+      "id": "ES2002d.w0.p1"
+    },
+    {
+      "text": "The power source will be kinetic plus battery with rubber buttons.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          0
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:10.828Z",
+      "id": "ES2002d.w0.p2"
+    },
+    {
+      "text": "There may be LED backlighting for the buttons shining through the casing.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          0
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:10.828Z",
+      "id": "ES2002d.w0.p3"
+    },
+    {
+      "text": "The remote control will have a jog-dial.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          0
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:10.828Z",
+      "id": "ES2002d.w0.p4"
+    },
+    {
+      "text": "There may be a slogan incorporated somewhere on the design.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          0
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:10.828Z",
+      "id": "ES2002d.w0.p5"
+    },
+    {
+      "text": "The LCD panel displays functionally what you're doing, like brightness or contrast.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          14
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:31.629Z",
+      "id": "ES2002d.w1.p0"
+    },
+    {
+      "text": "The LCD panel has four columns and may display symbols for functions such as the sun.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002d",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          14,
+          20
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:31.629Z",
+      "id": "ES2002d.w1.p1"
+    },
+    {
+      "text": "Slogans will be placed along space on side or bottom of remote control, in small text format.",
+      "type": "ownership",
+      "speaker": "UI Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002d",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          30,
+          32
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:31.629Z",
+      "id": "ES2002d.w1.p2"
+    },
+    {
+      "text": "Buttons should be big enough to push easily with a finger, about the same size as palm of hand.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          39
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:31.629Z",
+      "id": "ES2002d.w1.p3"
+    },
+    {
+      "text": "Each button is approximately one centimetre in height/size.",
+      "type": "constraint",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          35,
+          42,
+          46
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:31.629Z",
+      "id": "ES2002d.w1.p4"
+    },
+    {
+      "text": "The remote control will be about nine to ten centimetres tall, similar to a pen size.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 1,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          46,
+          48,
+          49
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:31.629Z",
+      "id": "ES2002d.w1.p5"
+    },
+    {
+      "text": "The button lights up with foggy yellow when pushed.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          52
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:50.746Z",
+      "id": "ES2002d.w2.p0"
+    },
+    {
+      "text": "Holding the power button for two seconds sends a stand-by signal.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          56
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:50.746Z",
+      "id": "ES2002d.w2.p1"
+    },
+    {
+      "text": "The button is used as confirm function for LCD screen.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          56
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:50.746Z",
+      "id": "ES2002d.w2.p2"
+    },
+    {
+      "text": "The button acts as jog-dial.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          56,
+          80
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:50.746Z",
+      "id": "ES2002d.w2.p3"
+    },
+    {
+      "text": "Buttons can skip straight to a channel.",
+      "type": "requirement",
+      "speaker": "UI Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          78
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:50.746Z",
+      "id": "ES2002d.w2.p4"
+    },
+    {
+      "text": "Volume control will use the button area because LCD and jog-dial are already present.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          56,
+          80,
+          81
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:44:50.746Z",
+      "id": "ES2002d.w2.p5"
+    },
+    {
+      "text": "Users can define brightness, contrast, channel tuning settings freely and openly.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          90
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p0"
+    },
+    {
+      "text": "Color and sharpness will be user-defined features.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          97
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p1"
+    },
+    {
+      "text": "Audio balance options include mid-range, high range, left-right balance settings.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          102
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p2"
+    },
+    {
+      "text": "Pre-programmed sound modes can be selected by clicking to change settings.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          105
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p3"
+    },
+    {
+      "text": "The remote control will use only battery power, no kinetic energy source.",
+      "type": "constraint",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          113
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p4"
+    },
+    {
+      "text": "An advanced chip is required for the electronics.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          117,
+          120
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p5"
+    },
+    {
+      "text": "The case will have double-curved design rather than single oval shape.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          122,
+          123,
+          125
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p6"
+    },
+    {
+      "text": "The case material is plastic.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          122,
+          128
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p7"
+    },
+    {
+      "text": "Rubber buttons will not be included in the design.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          129
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:14.369Z",
+      "id": "ES2002d.w3.p8"
+    },
+    {
+      "text": "The remote control case will have one special colour.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 4,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          133
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:31.945Z",
+      "id": "ES2002d.w4.p0"
+    },
+    {
+      "text": "There is a third interface option with two components including an L_C_ display and push buttons on a single curved sheet of rubber.",
+      "type": "status",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 4,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          136,
+          138,
+          146
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:31.945Z",
+      "id": "ES2002d.w4.p1"
+    },
+    {
+      "text": "The remote control will have four buttons as an estimate for the design.",
+      "type": "decision",
+      "speaker": "Industrial Designer",
+      "confidence": 0.75,
+      "meetingId": "ES2002d",
+      "windowIndex": 4,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          150,
+          152,
+          157
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:31.945Z",
+      "id": "ES2002d.w4.p2"
+    },
+    {
+      "text": "The L_C_D_ panel will be removed from the remote control.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          168
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:49.200Z",
+      "id": "ES2002d.w5.p0"
+    },
+    {
+      "text": "The advanced chip will be replaced with a regular chip.",
+      "type": "decision",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          168,
+          179,
+          181
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:49.200Z",
+      "id": "ES2002d.w5.p1"
+    },
+    {
+      "text": "There are four push buttons on the remote control instead of twelve button things under one rubber piece.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          186,
+          189
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:49.200Z",
+      "id": "ES2002d.w5.p2"
+    },
+    {
+      "text": "Color differentiation for buttons is not possible (no can do).",
+      "type": "constraint",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          206
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:45:49.200Z",
+      "id": "ES2002d.w5.p3"
+    },
+    {
+      "text": "The remote control will use normal colored buttons instead of L_C_D_, with one button having an embedded T_V_ indicator.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          228
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:12.272Z",
+      "id": "ES2002d.w6.p0"
+    },
+    {
+      "text": "There is a budget available for embossing the logo on one button, at most point five Euro.",
+      "type": "constraint",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          218
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:12.272Z",
+      "id": "ES2002d.w6.p1"
+    },
+    {
+      "text": "The remote control will have an embedded T_V_ indicator showing what you're doing.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          228
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:12.272Z",
+      "id": "ES2002d.w6.p2"
+    },
+    {
+      "text": "There is one special form button with the logo embossed on it.",
+      "type": "commitment",
+      "speaker": "UI Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          220,
+          223,
+          226
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:12.272Z",
+      "id": "ES2002d.w6.p3"
+    },
+    {
+      "text": "The remote control will be deep enough to hold comfortably in hands, rather than wide and flat.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          235
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:12.272Z",
+      "id": "ES2002d.w6.p4"
+    },
+    {
+      "text": "There is no low profile or flat design goal from the prototype.",
+      "type": "decision",
+      "speaker": "Industrial Designer",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          230
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:12.272Z",
+      "id": "ES2002d.w6.p5"
+    },
+    {
+      "text": "The remote control width will be approximately three centimetres.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          241
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:12.272Z",
+      "id": "ES2002d.w6.p6"
+    },
+    {
+      "text": "The remote control height will be approximately two centimetres.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          246
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:12.272Z",
+      "id": "ES2002d.w6.p7"
+    },
+    {
+      "text": "The project evaluation will use two point five as the value.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          254
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:29.095Z",
+      "id": "ES2002d.w7.p0"
+    },
+    {
+      "text": "Two point five is within cost constraints for the remote control design.",
+      "type": "constraint",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          254
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:29.095Z",
+      "id": "ES2002d.w7.p1"
+    },
+    {
+      "text": "The button grid layout may be stylized instead of a standard nine by nine square grid, but this hasn't been decided yet.",
+      "type": "open_question",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002d",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          261
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:46:29.095Z",
+      "id": "ES2002d.w7.p2"
+    },
+    {
+      "text": "The remote control has a stylish look and feel.",
+      "type": "requirement",
+      "speaker": null,
+      "confidence": 0.8,
+      "meetingId": "ES2002d",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          300,
+          303
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:04.621Z",
+      "id": "ES2002d.w9.p0"
+    },
+    {
+      "text": "The remote control will have yellow as the company's colour.",
+      "type": "commitment",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002d",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          303,
+          306
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:04.621Z",
+      "id": "ES2002d.w9.p1"
+    },
+    {
+      "text": "The stylish look and feel rating is two point five out of seven, where one is high (better).",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          300,
+          329
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:04.621Z",
+      "id": "ES2002d.w9.p2"
+    },
+    {
+      "text": "The control has a high tech innovation score of three.",
+      "type": "decision",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002d",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          329
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:04.621Z",
+      "id": "ES2002d.w9.p3"
+    },
+    {
+      "text": "Some features were removed from the remote control design, including jog-dial that was wanted but had to be dropped due to constraints.",
+      "type": "status",
+      "speaker": null,
+      "confidence": 0.8,
+      "meetingId": "ES2002d",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          331
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:04.621Z",
+      "id": "ES2002d.w9.p4"
+    },
+    {
+      "text": "The style reflects fruit-inspired colour design with lemon yellow and blue colours (except red button).",
+      "type": "requirement",
+      "speaker": null,
+      "confidence": 0.75,
+      "meetingId": "ES2002d",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          341,
+          344
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:04.621Z",
+      "id": "ES2002d.w9.p5"
+    },
+    {
+      "text": "The remote control has a simple to use design.",
+      "type": "requirement",
+      "speaker": null,
+      "confidence": 0.8,
+      "meetingId": "ES2002d",
+      "windowIndex": 9,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          303,
+          355
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:04.621Z",
+      "id": "ES2002d.w9.p6"
+    },
+    {
+      "text": "The remote control will be made mostly from plastic.",
+      "type": "requirement",
+      "speaker": null,
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          360
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:23.177Z",
+      "id": "ES2002d.w10.p0"
+    },
+    {
+      "text": "A rubber frame option was considered but deemed cost prohibitive due to budget constraints of ten cents remaining.",
+      "type": "decision",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          367,
+          368,
+          369
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:23.177Z",
+      "id": "ES2002d.w10.p1"
+    },
+    {
+      "text": "The company logo will be placed on the side of the remote control.",
+      "type": "requirement",
+      "speaker": null,
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 10,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          366
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:47:23.177Z",
+      "id": "ES2002d.w10.p2"
+    },
+    {
+      "text": "The product must be built for twelve pounds fifty.",
+      "type": "constraint",
+      "speaker": "Marketing Expert",
+      "confidence": 0.9,
+      "meetingId": "ES2002d",
+      "windowIndex": 13,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          435
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:48:04.909Z",
+      "id": "ES2002d.w13.p0"
+    },
+    {
+      "text": "Design guidelines include fashion trends and fruit/vegetable color scheme, but company colors should also be used.",
+      "type": "requirement",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 13,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          432
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:48:04.909Z",
+      "id": "ES2002d.w13.p1"
+    },
+    {
+      "text": "It is not yet clear whether producing a prototype earlier in the process would have been useful.",
+      "type": "open_question",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002d",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          533
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:49:00.397Z",
+      "id": "ES2002d.w17.p0"
+    },
+    {
+      "text": "The focus of meetings was on PowerPoint rather than whiteboard, which hinders work.",
+      "type": "status",
+      "speaker": "Industrial Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002d",
+      "windowIndex": 17,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          535
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:49:00.397Z",
+      "id": "ES2002d.w17.p1"
+    },
+    {
+      "text": "The digital pens are clunky.",
+      "type": "status",
+      "speaker": "Industrial Designer",
+      "confidence": 0.8,
+      "meetingId": "ES2002d",
+      "windowIndex": 18,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          552
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:49:16.778Z",
+      "id": "ES2002d.w18.p0"
+    },
+    {
+      "text": "Having to tick before going off was hindering because you run out of paper and have to jump between pages.",
+      "type": "blocker",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002d",
+      "windowIndex": 18,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          560
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:49:16.778Z",
+      "id": "ES2002d.w18.p1"
+    },
+    {
+      "text": "They decided to use only one computer for the remote control system.",
+      "type": "decision",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002d",
+      "windowIndex": 19,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          574
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:49:44.123Z",
+      "id": "ES2002d.w19.p0"
+    },
+    {
+      "text": "Multiple computers would have been distracting during meetings and could interrupt team communication flow.",
+      "type": "rationale",
+      "speaker": "Project Manager",
+      "confidence": 0.7,
+      "meetingId": "ES2002d",
+      "windowIndex": 19,
+      "evidence": {
+        "meetingId": "ES2002d",
+        "lineIndexes": [
+          583,
+          593,
+          597
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:49:44.123Z",
+      "id": "ES2002d.w19.p1"
+    }
+  ]
+}

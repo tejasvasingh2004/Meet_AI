@@ -1,0 +1,268 @@
+{
+  "progress": {
+    "done": 8,
+    "total": 8
+  },
+  "claims": [
+    {
+      "text": "They are designing a new remote control that should be original, trendy and user friendly.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002a",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          11
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:28:15.633Z",
+      "id": "ES2002a.w0.p0"
+    },
+    {
+      "text": "The design process has three stages with individual work followed by meetings about it, repeated three times.",
+      "type": "decision",
+      "speaker": "Project Manager",
+      "confidence": 0.8,
+      "meetingId": "ES2002a",
+      "windowIndex": 0,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          15
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:28:15.633Z",
+      "id": "ES2002a.w0.p1"
+    },
+    {
+      "text": "The remote control will be sold for twenty five Euro.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002a",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          68
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:28:42.612Z",
+      "id": "ES2002a.w2.p0"
+    },
+    {
+      "text": "They aim to make fifty million Euro in revenue from the remote control sales.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002a",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          68
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:28:42.612Z",
+      "id": "ES2002a.w2.p1"
+    },
+    {
+      "text": "The production cost for the remote control will not exceed twelve point five Euros, which is fifty percent of the selling price.",
+      "type": "constraint",
+      "speaker": "Project Manager",
+      "confidence": 0.9,
+      "meetingId": "ES2002a",
+      "windowIndex": 2,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          68
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:28:42.612Z",
+      "id": "ES2002a.w2.p2"
+    },
+    {
+      "text": "The remote control will be sold internationally.",
+      "type": "requirement",
+      "speaker": null,
+      "confidence": 0.9,
+      "meetingId": "ES2002a",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          79,
+          87,
+          98
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:00.884Z",
+      "id": "ES2002a.w3.p0"
+    },
+    {
+      "text": "Different regions may require different keypad styles and symbols for D_V_D players.",
+      "type": "open_question",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002a",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          85
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:00.884Z",
+      "id": "ES2002a.w3.p1"
+    },
+    {
+      "text": "More complicated characters (like European languages) will require more buttons from a design perspective.",
+      "type": "requirement",
+      "speaker": "Industrial Designer",
+      "confidence": 0.9,
+      "meetingId": "ES2002a",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          91
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:00.884Z",
+      "id": "ES2002a.w3.p2"
+    },
+    {
+      "text": "The remote control is being positioned as potentially premium at around twenty five Euros in some markets.",
+      "type": "rationale",
+      "speaker": "Marketing Expert",
+      "confidence": 0.85,
+      "meetingId": "ES2002a",
+      "windowIndex": 3,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          98,
+          104
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:00.884Z",
+      "id": "ES2002a.w3.p3"
+    },
+    {
+      "text": "The main design aim is for the remote to work with satellite TV, regular telly, and VCR.",
+      "type": "requirement",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002a",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          132
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:29.501Z",
+      "id": "ES2002a.w5.p0"
+    },
+    {
+      "text": "Extra functionalities should be added such as controlling lighting in house or notes about what you want to watch.",
+      "type": "open_question",
+      "speaker": "Marketing Expert",
+      "confidence": 0.75,
+      "meetingId": "ES2002a",
+      "windowIndex": 5,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          135,
+          137
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:29.501Z",
+      "id": "ES2002a.w5.p1"
+    },
+    {
+      "text": "Industrial Designer will work on the working design of the remote control.",
+      "type": "action_item",
+      "speaker": "Project Manager",
+      "confidence": 0.85,
+      "meetingId": "ES2002a",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          167
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:47.939Z",
+      "id": "ES2002a.w6.p0"
+    },
+    {
+      "text": "UI Designer is handling technical functions and what the device will actually do.",
+      "type": "ownership",
+      "speaker": "Project Manager",
+      "confidence": 0.75,
+      "meetingId": "ES2002a",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          167
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:47.939Z",
+      "id": "ES2002a.w6.p1"
+    },
+    {
+      "text": "Marketing Executive needs to think about requirements the remote control has to fulfill.",
+      "type": "ownership",
+      "speaker": "Project Manager",
+      "confidence": 0.75,
+      "meetingId": "ES2002a",
+      "windowIndex": 6,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          153,
+          167
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:29:47.939Z",
+      "id": "ES2002a.w6.p2"
+    },
+    {
+      "text": "It is not yet decided whether remote controls may have features beyond television.",
+      "type": "open_question",
+      "speaker": null,
+      "confidence": 0.85,
+      "meetingId": "ES2002a",
+      "windowIndex": 7,
+      "evidence": {
+        "meetingId": "ES2002a",
+        "lineIndexes": [
+          179
+        ]
+      },
+      "extractorVersion": "qwen3.5:4b/extraction-v3/2026-12",
+      "extractedAt": "2026-12-28T18:30:02.664Z",
+      "id": "ES2002a.w7.p0"
+    }
+  ]
+}
