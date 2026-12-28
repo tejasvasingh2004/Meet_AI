@@ -39,7 +39,7 @@ TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55432/meetai_test bun t
 
 ```bash
 bun test                # from this directory or the repo root
-bun run eval:retrieval  # from the root; needs GEMINI_API_KEY until HttpEmbedder exists
+bun run eval:retrieval  # from the root; needs a Postgres and Ollama, the ones `bun run demo` uses will do
 ```
 
 ## Contracts
@@ -51,20 +51,16 @@ bun run eval:retrieval  # from the root; needs GEMINI_API_KEY until HttpEmbedder
   index is invisible to everyone else because of this: the API sees
   `Indexer` and `Searcher`, never a table.
 
-## The index: Postgres + pgvector, two ways
+## The index: Postgres + pgvector
 
 The kickoff chose Postgres + pgvector over a dedicated vector database, and
-this package now holds it to that. The SQL is written once and runs on two
-drivers behind `openIndex()`:
+this package holds it to that. The API, the eval, the tests and production all
+open the same thing: a Postgres server with `CREATE EXTENSION vector`, over
+`Bun.sql` (built into Bun; no dependency).
 
-| target | when | how |
-| ------ | ---- | --- |
-| `url` | everything: the API, the eval, the tests, production | a Postgres server with `CREATE EXTENSION vector`, over `Bun.sql` (built into Bun; no dependency). |
-
-There is one target and it is required. An embedded driver (PGlite) used to
-stand in for development and tests; it was removed because it gave every
-machine its own private corpus — green tests and a working dev loop against a
-database nobody else could see.
+An embedded driver (PGlite) used to stand in for development and tests; it was
+removed because it gave every machine its own private corpus — green tests and
+a working dev loop against a database nobody else could see.
 
 The schema is three tables, all prefixed `retrieval_`:
 
@@ -84,8 +80,8 @@ The schema is three tables, all prefixed `retrieval_`:
   stems and drops stop words for documents and queries alike, so the two
   sides agree by construction.
 
-Why not a dedicated engine (Qdrant, Weaviate, LanceDB): one more process on
-the demo Mac, a second query language next to the SQL memory will need, and
+Why not a dedicated engine (Qdrant, Weaviate, LanceDB): one more process to
+run, a second query language next to the SQL memory will need, and
 nothing the eval could show for it at this corpus size. Why not SQLite +
 sqlite-vec: FTS5 has BM25 built in, which is tempting, but the vector side
 is a brute-force scan and Apple's SQLite build refuses extensions, so every
@@ -105,12 +101,16 @@ step, all inside the database:
    returns at most `ef_search` rows — a classic silent truncation) and
    `hnsw.iterative_scan` is set so filtered queries are not short either.
 3. **Keyword leg.** Top `candidates` by BM25 (k1 = 1.2, b = 0.75) over the
-   postings table, with IDF from the whole corpus. It is real BM25, not
-   `ts_rank`: `ts_rank` has no IDF, and on this corpus the rare word
-   ("Tejasva", "pgvector") *is* the signal.
+   postings table. It is real BM25, not `ts_rank`: `ts_rank` has no IDF, and
+   on this corpus the rare word ("Tejasva", "pgvector") *is* the signal. How
+   rare a word is, is counted over the filtered rows: one index holds every
+   project, and one project's words must not move another's ranking.
 4. **Fusion.** Reciprocal rank fusion (reading list B3), `k = 60`, per-leg
-   weights default 1 and 1. A record found by both legs scores higher than
-   one found by either; that is the whole idea.
+   weights default 1 and 1, with two changes to the keyword vote. It is scaled
+   by **coverage**, the share of the question's words the claim contains,
+   rarer words counting for more. And a word that is in more than 15% of the
+   claims (and in more than ten of them) has no vote at all. "What the eval
+   changed", below, is why.
 5. **The floor is on cosine, in every mode.** `minScore` drops any hit whose
    cosine to the query is below it, even one the keyword leg ranked first —
    every hit carries a cosine for exactly this reason. Cosine is the only
@@ -140,43 +140,68 @@ before.
   Re-indexing a meeting is idempotent by id.
 - pgvector's HNSW indexes up to 2000 dimensions; `openIndex` refuses wider.
   768 is the measured sweet spot anyway (below).
-- One index holds one project's claims by construction — `Proposition`
-  carries no project id, so `SearchQuery.projectId` is accepted and not
-  enforced. Adding `projectId` to `Proposition` (a core PR) turns that into
-  a column and a filter; nothing else moves.
-
-## First tasks
-
-1. Run `bun run eval:retrieval` with a key and put the three-mode table
-   below. Every change after is judged against it.
-2. Tune `EVAL_MIN_SCORE` against the out-of-domain queries.
-3. Query routing: structured questions ("who owns X") → `SearchFilters` on
-   `type`/`speaker`; semantic → hybrid.
-4. Reranking, once step 1 gives a number to beat.
+- One index holds the claims of every project. `Proposition` carries no
+  project id, so `SearchQuery.projectId` is accepted and not enforced: the
+  caller passes the project's meetings as `filters.meetingIds`, as `apps/api`
+  does. Adding `projectId` to `Proposition` (a core PR) would turn that into
+  a column and a filter.
 
 ## Eval results
 
-The three-mode table is not filled in yet: no embedding key was available
-when this landed. Fill it in from the first `EVAL_MODE=all` run.
+Measured on 29 December 2026 with `qwen3-embedding:0.6b` at 768 dimensions,
+the top 5 and a cosine floor of 0.4, on a laptop with an RTX 3050 (6 GB).
+`bun run eval:retrieval` prints this table; the questions and how they are
+labelled are in [`evals/retrieval`](../../evals/retrieval/README.md).
 
-| mode | hit@1 | hit@3 | recall@5 | MRR | out-of-domain rejected |
-| ---- | ----- | ----- | -------- | --- | ---------------------- |
-| vector | | | | | |
-| keyword | | | | | |
-| hybrid | | | | | |
+The sample meetings: 202 claims, 34 questions of which 33 have an extracted
+answer, and 6 questions that nothing in the meetings answers.
 
-One number is real already, because the keyword leg needs no embeddings.
-Measured on the 15 in-domain golden queries over the 44 kickoff claims, with
-a stand-in embedder and no floor (so this is BM25 alone, ranking only):
+| mode | hit@1 | hit@3 | recall@5 | MRR | unrelated questions rejected |
+| ---- | ----- | ----- | -------- | --- | ---------------------------- |
+| vector | 63.6% | 72.7% | 84.8% | 0.702 | 100% |
+| keyword | 42.4% | 57.6% | 60.6% | 0.503 | 100% |
+| hybrid | 51.5% | 75.8% | 84.8% | 0.637 | 100% |
 
-| leg | hit@1 | hit@3 | recall@5 | MRR |
-| --- | ----- | ----- | -------- | --- |
-| keyword (BM25) | 47% | 80% | 93% | 0.622 |
+A search takes 203 ms at the median and 259 ms at the 95th percentile. About
+180 ms of that is embedding the question; the SQL takes 8 ms.
 
-The one miss is "why is upload not going to return the result immediately?",
-whose claim says "background job" and "too long to be synchronous" — no
-shared stem. That is the vector leg's job, and the shape of the argument for
-fusion. Queries ran in about 3 ms each on the embedded database.
+### What the eval changed
+
+The first version fused the legs by rank alone, the textbook way, and it lost
+to its own vector leg. Rank fusion gives the best keyword match a full vote
+however poor a match it is, and here most were poor: "remote" is in 84 of the
+202 claims, and "Who are we designing this for?" has one word to search by,
+"design". Letting a keyword match vote only for what it covers of the question,
+and leaving out words that many claims share, fixed that (recall@5, then MRR):
+
+| questions | vector alone | fused by rank | now |
+| --------- | ------------ | ------------- | --- |
+| sample meetings, labelled by hand (33) | 84.8%, 0.702 | 75.8%, 0.616 | 84.8%, 0.637 |
+| kickoff, labelled by hand (15) | 100%, 0.806 | 100%, 0.806 | 100%, 0.828 |
+| generated, as typed in a search box (101) | 70.3%, 0.552 | 73.3%, 0.610 | 83.2%, 0.734 |
+| generated, in other words (101) | 46.5%, 0.313 | 40.6%, 0.245 | 48.5%, 0.297 |
+
+The problem showed up in the first row. The settings were then chosen on the
+generated questions and checked on the ones labelled by hand.
+
+What this does not show:
+
+- **Hybrid does not beat vectors on the sample meetings.** It finds as many
+  answers and puts the right claim first less often. Those questions avoid the
+  words of the claims on purpose. The keyword leg pays off when somebody types
+  the words, names and numbers they remember. The answering model reads the top
+  eight, so being among them matters more here than being first.
+- **The floor is not proven.** It was chosen on the same six unrelated
+  questions it rejects, and it lets both of the kickoff's through ("which cloud
+  provider are we deploying to?" is close to what that meeting was about). A
+  floor stops questions about something else entirely; the rest is up to the
+  answering prompt, which may say that the meetings do not answer it.
+
+## Next
+
+1. Query routing: structured questions ("who owns X") → `SearchFilters` on
+   `type`/`speaker`; semantic → hybrid.
+2. Reranking the top 20. The table above is the number to beat.
 
 ## Prior findings (Sep 2026, Gemini `gemini-embedding-001`, removed scratch scripts)
 

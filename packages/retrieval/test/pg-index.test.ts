@@ -368,6 +368,57 @@ describe.skipIf(noServer)("PgVectorIndex", () => {
       expect(h1.score).toBeGreaterThan(h2.score);
     });
 
+    test("a keyword match votes for the share of the question it covers", async () => {
+      await index.upsert(corpus);
+      const hits = await index.search(query({ mode: "hybrid", text: "tejasva payroll report", candidates: 2 }));
+      // "tejasva" is in h1 and h3 and "report" in h1. Nobody says "payroll", which counts against them both.
+      const asked = idf(2, 4) + idf(1, 4) + idf(0, 4);
+      const h1 = (idf(2, 4) + idf(1, 4)) / asked;
+      const h3 = idf(2, 4) / asked;
+
+      expect(ids(hits)).toEqual(["h1", "h2", "h3"]);
+      expect(hits.map((h) => h.keywordRank)).toEqual([1, null, 2]);
+      expect(hits[0]!.coverage).toBeCloseTo(h1, 12);
+      expect(hits[0]!.score).toBeCloseTo(1 / 61 + h1 / 61, 12);
+      expect(hits[1]!.coverage).toBeNull();
+      expect(hits[1]!.score).toBeCloseTo(1 / 62, 12);
+      expect(hits[2]!.coverage).toBeCloseTo(h3, 12);
+      expect(hits[2]!.score).toBeCloseTo(h3 / 62, 12);
+    });
+
+    test("a word that many of the records share has no vote", async () => {
+      const sharing = (n: number) => Array.from({ length: n }, (_, i) => rec(`r${i}`, "remote control", at(0.5)));
+      const search = (mode: IndexSearch["mode"], text: string) => index.search(query({ mode, text, limit: 3 }));
+      await index.upsert([rec("closest", "sells for twenty euros", e1), ...sharing(10)]);
+      // Ten records are few enough to be worth telling apart from the rest.
+      expect((await search("hybrid", "remote"))[0]).toMatchObject({ id: "r0", keywordRank: 1 });
+
+      await index.upsert([rec("r10", "remote control", at(0.5))]);
+      const hits = await search("hybrid", "remote");
+      expect(hits[0]!.id).toBe("closest");
+      expect(hits.map((h) => h.keywordRank)).toEqual([null, null, null]);
+      // Nor does it count against a record that has the rest of the question.
+      expect((await search("hybrid", "remote euros"))[0]).toMatchObject({ id: "closest", keywordRank: 1, coverage: 1 });
+      // On its own the keyword leg has nothing better to go by, so there it stays.
+      expect(await search("keyword", "remote")).toHaveLength(3);
+    });
+
+    test("other meetings do not move the ranking of the ones searched", async () => {
+      await index.upsert([rec("a", "deadline report", e1), rec("b", "report", at(0.9)), rec("c", "deadline", at(0.8))]);
+      const search = () =>
+        Promise.all(
+          (["keyword", "hybrid"] as const).map((mode) =>
+            index.search(query({ mode, text: "deadline report", filters: { meetingIds: ["m1"] } })),
+          ),
+        );
+      const before = await search();
+      // Somebody else's project, in the same index, is all about deadlines.
+      await index.upsert(
+        Array.from({ length: 30 }, (_, i) => rec(`other${i}`, "deadline moved, deadline again", at(0.7), { meetingId: "m2" })),
+      );
+      expect(await search()).toEqual(before);
+    });
+
     test("honours the weights and rrfK", async () => {
       await index.upsert(corpus);
       const weighted = await index.search(

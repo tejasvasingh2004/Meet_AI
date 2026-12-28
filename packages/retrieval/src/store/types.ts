@@ -47,9 +47,10 @@ export interface IndexedRecord {
  *
  * - `vector`: cosine nearest neighbours; `score` is the cosine.
  * - `keyword`: BM25 over the stemmed text; `score` is the BM25 score.
- * - `hybrid`: both legs, fused with reciprocal rank fusion; `score` is the
- *   fused score. This is the default in production; the other two exist so
- *   the eval can show what each leg contributes.
+ * - `hybrid`: both legs, fused with reciprocal rank fusion in which a keyword
+ *   match votes for the share of the question it covers; `score` is the fused
+ *   score. This is the default in production; the other two exist so the eval
+ *   can show what each leg contributes.
  */
 export type SearchMode = "vector" | "keyword" | "hybrid";
 
@@ -85,6 +86,8 @@ export interface IndexHit {
   cosine: number;
   /** null when the keyword leg did not match this record. */
   bm25: number | null;
+  /** How much of the question the record's words cover, 0 to 1, a rare word counting for more. null with `bm25`. */
+  coverage: number | null;
   /** 1-based rank in the vector leg's candidate list; null if it was not in it. */
   vectorRank: number | null;
   /** 1-based rank in the keyword leg's candidate list; null if it was not in it. */

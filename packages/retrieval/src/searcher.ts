@@ -10,8 +10,10 @@
  * rank fusion (reading list B3) merges them: a record's fused score is
  * Σ weight / (k + rank) over the legs that ranked it, so something near the
  * top of both lists beats something at the top of one, and neither leg's raw
- * score has to be made comparable to the other's. All of it runs inside the
- * database. This class embeds, asks, and maps.
+ * score has to be made comparable to the other's. A keyword match has its
+ * share scaled by how much of the question it covers; `fusionCte` in
+ * `store/pg.ts` says why. All of it runs inside the database. This class
+ * embeds, asks, and maps.
  *
  * `mode` chooses the legs: `hybrid` (the default) fuses both; `vector` and
  * `keyword` run one alone. The single-leg modes exist for the eval, so it can
@@ -31,13 +33,27 @@
  * Returns ids and scores only. The API hydrates them; answering writes prose.
  *
  * Scope note: `SearchQuery.projectId` is accepted but not enforced, because
- * `Proposition` carries no project link — only `meetingId`. One index holds one
- * project's claims by construction. Enforcing it needs a meeting→project map
- * that lives in `@meetai/memory`, which this package must not import.
+ * `Proposition` carries no project link — only `meetingId`, and the map from
+ * one to the other lives in `@meetai/memory`, which this package must not
+ * import. One index holds every project's claims, so the caller has to name the
+ * project's meetings in `filters.meetingIds`, as `apps/api` does.
  */
 
 import type { Embedder, Searcher, SearchHit, SearchQuery } from "@meetai/core";
 import type { IndexHit, IndexSearch, SearchMode, VectorIndex } from "./store/types.ts";
+
+/**
+ * The floors `evals/retrieval` was run with, by embedding model and width: the
+ * same number means something else to every other pair. A model nobody has
+ * measured has no floor, and everything it finds is passed on.
+ */
+const MEASURED_FLOORS: Record<string, number> = {
+  "qwen3-embedding:0.6b/768": 0.4,
+};
+
+export function scoreFloor({ model, dimensions }: Pick<Embedder, "model" | "dimensions">): number | undefined {
+  return MEASURED_FLOORS[`${model}/${dimensions}`];
+}
 
 export interface HybridSearcherOptions {
   /** Cosine floor. Hits below it are dropped in every mode; see the header for why cosine. */

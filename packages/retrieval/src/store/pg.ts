@@ -50,6 +50,17 @@ const BM25_B = 0.75;
 /** Reciprocal rank fusion's smoothing constant, from the paper (reading list B3). */
 const DEFAULT_RRF_K = 60;
 
+/**
+ * In hybrid search a word has no vote when more than this share of the records
+ * contain it: in meetings about a remote control, "remote" is in every other
+ * claim and says nothing about which one is meant. It takes more than
+ * `COMMON_RECORDS` of them, so that a small project keeps all its words.
+ * Chosen on `evals/retrieval`'s generated questions; anything from 0.05 to 0.3
+ * did about as well.
+ */
+const COMMON_SHARE = 0.15;
+const COMMON_RECORDS = 10;
+
 /** Each leg contributes at least this many candidates, whatever the limit. */
 const MIN_CANDIDATES = 40;
 
@@ -219,52 +230,62 @@ vec AS (
  * Keyword leg: BM25 (k1 = 1.2, b = 0.75) over the postings.
  *
  * The query is tokenized and stemmed by the same configuration as the
- * documents, so its terms are looked up directly. Corpus statistics (`n`,
- * `avgdl`, each term's `df`) are over the whole table, not the filtered rows:
- * a term's rarity is a property of the corpus. Score per document is the sum
- * over the query terms it contains of
+ * documents, so its terms are looked up directly. Score per document is the
+ * sum over the query terms it contains of
  *
- *   ln(1 + (n - df + 0.5) / (df + 0.5)) * tf * (k1 + 1) / (tf + k1 * (1 - b + b * doc_len / avgdl))
+ *   idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * doc_len / avgdl))
+ *   idf = ln(1 + (n - df + 0.5) / (df + 0.5))
+ *
+ * `n`, `avgdl` and each term's `df` are over the filtered rows. One index
+ * holds every project's claims and a project is a filter on it, so counted over
+ * the table, one project's words would move another project's ranking.
+ *
+ * `coverage` is the share of the question a document contains: the idf of the
+ * terms it has over the idf of all that were asked. A term no document has is
+ * the rarest of them, and counts against every match. With `dropCommon`, terms
+ * that too many documents share are left out of all of this; see COMMON_SHARE.
  *
  * A query with no lexemes (all stop words) has no terms and the leg is
  * empty. `avgdl` is only zero when no document has a term, and then there is
  * no posting to divide for; the `nullif` is belt and braces.
  *
- * `stats` and `term_df` are MATERIALIZED: one row and a handful of rows,
- * each computed once. Inlined, the planner re-ran the table-wide aggregate
- * for every matched posting.
+ * The first three are MATERIALIZED because each is read more than once and is
+ * small: one row, the postings of the query's terms, and the terms themselves.
  */
-function keywordLeg(text: string, candidates: string): string {
+function keywordLeg(text: string, candidates: string, dropCommon: boolean): string {
   const k1 = `${BM25_K1}::float8`;
   const b = `${BM25_B}::float8`;
-  return `terms AS (
-  SELECT DISTINCT lexeme AS term
-  FROM unnest(to_tsvector('${TEXT_SEARCH_CONFIG}', ${text}))
-),
-stats AS MATERIALIZED (
+  const kept = dropCommon ? `\n  HAVING count(m.id) <= greatest(${COMMON_RECORDS}, ${COMMON_SHARE} * s.n)` : "";
+  return `stats AS MATERIALIZED (
   SELECT count(*)::float8 AS n, avg(doc_len)::float8 AS avgdl
-  FROM retrieval_propositions
+  FROM filtered
 ),
-term_df AS MATERIALIZED (
-  SELECT term, (SELECT count(*) FROM retrieval_postings p WHERE p.term = terms.term)::float8 AS df
-  FROM terms
+matches AS MATERIALIZED (
+  SELECT p.term, p.id, p.tf, f.doc_len
+  FROM unnest(to_tsvector('${TEXT_SEARCH_CONFIG}', ${text})) q
+  JOIN retrieval_postings p ON p.term = q.lexeme
+  JOIN filtered f ON f.id = p.id
+),
+asked AS MATERIALIZED (
+  SELECT q.lexeme AS term, ln(1 + (s.n - count(m.id) + 0.5) / (count(m.id) + 0.5))::float8 AS idf
+  FROM unnest(to_tsvector('${TEXT_SEARCH_CONFIG}', ${text})) q
+  CROSS JOIN stats s
+  LEFT JOIN matches m ON m.term = q.lexeme
+  GROUP BY q.lexeme, s.n${kept}
 ),
 kw_top AS (
-  SELECT f.id,
-    sum(
-      ln(1 + (s.n - d.df + 0.5) / (d.df + 0.5))
-      * (p.tf * (${k1} + 1)) / (p.tf + ${k1} * (1 - ${b} + ${b} * f.doc_len / nullif(s.avgdl, 0)))
-    )::float8 AS bm25
-  FROM term_df d
-  JOIN retrieval_postings p ON p.term = d.term
-  JOIN filtered f ON f.id = p.id
+  SELECT m.id,
+    sum(a.idf * (m.tf * (${k1} + 1)) / (m.tf + ${k1} * (1 - ${b} + ${b} * m.doc_len / nullif(s.avgdl, 0))))::float8 AS bm25,
+    sum(a.idf) / (SELECT sum(idf) FROM asked) AS coverage
+  FROM matches m
+  JOIN asked a ON a.term = m.term
   CROSS JOIN stats s
-  GROUP BY f.id
-  ORDER BY bm25 DESC, f.id
+  GROUP BY m.id
+  ORDER BY bm25 DESC, m.id
   LIMIT ${candidates}
 ),
 kw AS (
-  SELECT id, bm25, row_number() OVER (ORDER BY bm25 DESC, id) AS rank
+  SELECT id, bm25, coverage, row_number() OVER (ORDER BY bm25 DESC, id) AS rank
   FROM kw_top
 )`;
 }
@@ -275,8 +296,14 @@ kw AS (
  * - vector:  the vector leg alone; score = cosine.
  * - keyword: the keyword leg alone; score = bm25.
  * - hybrid:  a full outer join of both; score = w_v / (k + vector_rank) +
- *            w_k / (k + keyword_rank), a leg that did not rank the record
- *            contributing 0 (reciprocal rank fusion).
+ *            w_k * coverage / (k + keyword_rank), a leg that did not rank the
+ *            record contributing 0.
+ *
+ * That is reciprocal rank fusion with one change. By rank alone, the best
+ * keyword match gets a full vote even if all it shares with a long question is
+ * one word, and most questions are not asked in the words of the claim that
+ * answers them: fused that way, search was worse than its vector leg alone.
+ * The package README has the numbers.
  *
  * Every candidate is joined back to its row for a cosine, so a keyword-only
  * hit carries one too; that is what `minScore` floors, in every mode.
@@ -285,17 +312,17 @@ function fusionCte(mode: SearchMode): string {
   switch (mode) {
     case "vector":
       return `fused AS (
-  SELECT id, rank AS vector_rank, NULL::bigint AS keyword_rank, NULL::float8 AS bm25
+  SELECT id, rank AS vector_rank, NULL::bigint AS keyword_rank, NULL::float8 AS bm25, NULL::float8 AS coverage
   FROM vec
 )`;
     case "keyword":
       return `fused AS (
-  SELECT id, NULL::bigint AS vector_rank, rank AS keyword_rank, bm25
+  SELECT id, NULL::bigint AS vector_rank, rank AS keyword_rank, bm25, coverage
   FROM kw
 )`;
     case "hybrid":
       return `fused AS (
-  SELECT coalesce(v.id, k.id) AS id, v.rank AS vector_rank, k.rank AS keyword_rank, k.bm25
+  SELECT coalesce(v.id, k.id) AS id, v.rank AS vector_rank, k.rank AS keyword_rank, k.bm25, k.coverage
   FROM vec v
   FULL OUTER JOIN kw k ON k.id = v.id
 )`;
@@ -318,7 +345,7 @@ function scoreExpression(
       const k = `${params.add(rrfK)}::float8`;
       const wVector = `${params.add(weights.vector)}::float8`;
       const wKeyword = `${params.add(weights.keyword)}::float8`;
-      return `coalesce(${wVector} / (${k} + f.vector_rank), 0) + coalesce(${wKeyword} / (${k} + f.keyword_rank), 0)`;
+      return `coalesce(${wVector} / (${k} + f.vector_rank), 0) + coalesce(${wKeyword} * f.coverage / (${k} + f.keyword_rank), 0)`;
     }
   }
 }
@@ -353,7 +380,7 @@ function searchPlan(query: IndexSearch, dimensions: number): SearchPlan {
 
   const ctes = [filteredCte(query.filters, params)];
   if (mode !== "keyword") ctes.push(vectorLeg(q, candidatesP));
-  if (mode !== "vector") ctes.push(keywordLeg(params.add(query.text), candidatesP));
+  if (mode !== "vector") ctes.push(keywordLeg(params.add(query.text), candidatesP, mode === "hybrid"));
   ctes.push(fusionCte(mode));
 
   const score = scoreExpression(mode, q, params, rrfK, weights);
@@ -362,12 +389,12 @@ function searchPlan(query: IndexSearch, dimensions: number): SearchPlan {
   const text = `WITH
 ${ctes.join(",\n")},
 scored AS (
-  SELECT f.id, 1 - (p.embedding <=> ${q}) AS cosine, f.bm25, f.vector_rank, f.keyword_rank,
+  SELECT f.id, 1 - (p.embedding <=> ${q}) AS cosine, f.bm25, f.coverage, f.vector_rank, f.keyword_rank,
     (${score})::float8 AS score
   FROM fused f
   JOIN retrieval_propositions p ON p.id = f.id
 )
-SELECT id, score, cosine, bm25, vector_rank, keyword_rank
+SELECT id, score, cosine, bm25, coverage, vector_rank, keyword_rank
 FROM scored${floor}
 ORDER BY score DESC, cosine DESC, id ASC
 LIMIT ${params.add(limit)}::int`;
@@ -445,6 +472,7 @@ interface HitRow {
   score: unknown;
   cosine: unknown;
   bm25: unknown;
+  coverage: unknown;
   vector_rank: unknown;
   keyword_rank: unknown;
 }
@@ -471,6 +499,7 @@ function toHit(row: HitRow): IndexHit {
     score: num(row.score),
     cosine: num(row.cosine),
     bm25: nullableNum(row.bm25),
+    coverage: nullableNum(row.coverage),
     vectorRank: nullableNum(row.vector_rank),
     keywordRank: nullableNum(row.keyword_rank),
   };

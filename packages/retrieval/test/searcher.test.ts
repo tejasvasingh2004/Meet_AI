@@ -16,6 +16,7 @@ const hit = (overrides: Partial<IndexHit> & { id: string }): IndexHit => ({
   score: 0.5,
   cosine: 0.7,
   bm25: null,
+  coverage: null,
   vectorRank: null,
   keywordRank: null,
   ...overrides,

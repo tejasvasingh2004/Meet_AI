@@ -24,7 +24,7 @@ import type {
 } from "@meetai/core";
 import { loadConfig, processMeeting, type Config } from "@meetai/ingestion";
 import { InMemoryMemoryQueries, NoopProjectMemory, openPgStores } from "@meetai/memory";
-import { GeminiEmbedder, HttpEmbedder, HybridSearcher, openIndex, PropositionIndexer } from "@meetai/retrieval";
+import { GeminiEmbedder, HttpEmbedder, HybridSearcher, openIndex, PropositionIndexer, scoreFloor } from "@meetai/retrieval";
 import { QwenProxyClient } from "@meetai/proxy/client";
 import { JobRunner } from "./jobs.ts";
 import { Allowance, DAY, HOUR, MINUTE, RateLimiter } from "./limits.ts";
@@ -87,6 +87,6 @@ export async function createContainer(): Promise<Container> {
     extractor: createExtractor(proxy),
     answerer: createAnswerer(proxy),
     indexer: new PropositionIndexer(embedder, index),
-    searcher: new HybridSearcher(embedder, index, { minScore: config.minScore }),
+    searcher: new HybridSearcher(embedder, index, { minScore: config.minScore ?? scoreFloor(embedder) }),
   });
 }
