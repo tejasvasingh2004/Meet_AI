@@ -5,5 +5,6 @@
  * prompt strings elsewhere.
  */
 
+export { ANSWERING_PROMPT } from "./answering.ts";
 export { EXTRACTION_PROMPT } from "./extraction.ts";
 export { RESOLVER_PROMPT } from "./resolver.ts";

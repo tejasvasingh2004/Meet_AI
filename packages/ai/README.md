@@ -12,7 +12,7 @@ database, no vector index, no HTTP server, no file system.
 ```
 src/
   extraction.ts        extractPropositions(): prompt + window + registry + terminal → ExtractionResult
-  answering.ts         createAnswerer(): stub for evidence → Answer
+  answering.ts         createAnswerer(): evidence → Answer, with every citation and figure checked in code
   prompts/             every prompt string, one file each; exported as @meetai/ai/prompts
   tools/
     define.ts          defineTool / defineTerminalTool / toProxyTool (zod → proxy Tool JSON)
@@ -53,12 +53,11 @@ src/
    to `ExtractedProposition` (core, by PR), render line indexes into the
    window text the model sees, and add an eval check that every cited index
    is inside the window.
-3. Use `ExtractionRequest.meeting` — the context header (title, participants)
-   the kickoff decided on is in the request and currently ignored.
 
 ## Running
 
 ```bash
+bun test packages/ai  # the code around the model; no proxy needed
 bun run eval          # evals/propositions against the live proxy
 bun run typecheck
 ```

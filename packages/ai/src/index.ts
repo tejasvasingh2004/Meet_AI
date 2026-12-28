@@ -9,7 +9,7 @@
 export { extractPropositions, createExtractor, EXTRACTOR_VERSION } from "./extraction.ts";
 export type { ExtractOptions, ExtractionTrace } from "./extraction.ts";
 
-// Answering: evidence → answer (stub)
+// Answering: evidence → answer
 export { createAnswerer, ANSWERER_VERSION } from "./answering.ts";
 
 // The tool layer, for evals that build their own registries and for new tools

@@ -4,23 +4,112 @@
  * generated: the API runs retrieval, hydrates the hits, and hands the bundles
  * here.
  *
- * Not implemented yet. Shape decided; prompt and citation-checking are the
- * extraction owner's work after extraction quality is stable. Two things the
- * implementation must do, from the product spec: refuse to cite anything not
- * in `evidence` (§35, no-evidence policy) and label the answer's basis —
- * fact / inference / estimate / unknown (§30).
+ * The no-evidence policy (product spec §35) is enforced in code, not asked for
+ * in the prompt. The model writes sentences, each naming the evidence it rests
+ * on, and a sentence survives only if
+ *
+ * - at least one number it names is evidence it was really given, and
+ * - every figure in it appears in that evidence or in the question. A wrong
+ *   price with a genuine citation beside it is the most convincing mistake a
+ *   small model makes, and the cheapest to catch.
+ *
+ * If nothing survives, the answer is `unknown`. With no evidence at all the
+ * model is not asked: there is nothing it could say that would be allowed.
  */
 
-import type { Answerer } from "@meetai/core";
+import { z } from "zod";
+import { AnswerBasis, type Answer, type Answerer, type Citation, type EvidenceBundle } from "@meetai/core";
 import type { QwenProxyClient } from "@meetai/proxy/client";
+import { ANSWERING_PROMPT } from "./prompts/answering.ts";
 
-export const ANSWERER_VERSION = "qwen3.5-4b/answering-v0";
+/** Bump when the prompt or the checks change in a way that alters output. */
+export const ANSWERER_VERSION = "answering-v1/2026-12";
 
-export function createAnswerer(_client: QwenProxyClient): Answerer {
+const UNKNOWN_TEXT = "The meetings don't answer that.";
+
+/** One very long utterance must not crowd out the other evidence. */
+const MAX_LINE_CHARS = 400;
+
+const Draft = z.object({
+  basis: AnswerBasis,
+  sentences: z.array(
+    z.object({
+      text: z.string(),
+      sources: z.array(z.number().int()),
+    }),
+  ),
+});
+
+const { $schema: _omit, ...DRAFT_SCHEMA } = z.toJSONSchema(Draft, { target: "draft-7", io: "input" });
+
+export function createAnswerer(client: Pick<QwenProxyClient, "extract">): Answerer {
   return {
     version: ANSWERER_VERSION,
-    answer() {
-      throw new Error("not implemented: @meetai/ai answering");
+    async answer(question, evidence): Promise<Answer> {
+      if (evidence.length === 0) return unknown(null);
+      const { value, completion } = await client.extract<unknown>(
+        [
+          { role: "system", content: ANSWERING_PROMPT },
+          { role: "user", content: `${formatEvidence(evidence)}\n\nQuestion: ${question}` },
+        ],
+        DRAFT_SCHEMA,
+      );
+      return checkedAnswer(Draft.parse(value), question, evidence, completion.model);
     },
   };
+}
+
+const unknown = (model: string | null): Answer => ({ text: UNKNOWN_TEXT, basis: "unknown", citations: [], model });
+
+/** What the model reads: evidence numbered from 1, the claim first and then who said what. */
+export function formatEvidence(evidence: EvidenceBundle[]): string {
+  return evidence
+    .map(({ proposition, meeting, lines }, i) => {
+      const quotes = lines.map((l) => `    ${l.speaker} at ${l.time}: "${shorten(l.text)}"`);
+      return [`[${i + 1}] ${proposition.type}, from "${meeting.title}" on ${meeting.heldAt}: ${proposition.text}`, ...quotes].join("\n");
+    })
+    .join("\n\n");
+}
+
+const shorten = (text: string) => (text.length > MAX_LINE_CHARS ? `${text.slice(0, MAX_LINE_CHARS)}…` : text);
+
+/** The draft with everything unsupported removed, and its evidence numbers turned into citations. */
+function checkedAnswer(draft: z.infer<typeof Draft>, question: string, evidence: EvidenceBundle[], model: string): Answer {
+  if (draft.basis === "unknown") return unknown(model);
+
+  const cited: EvidenceBundle[] = [];
+  const sentences: string[] = [];
+  for (const { text, sources } of draft.sentences) {
+    const clean = stripMarkers(text);
+    const support = [...new Set(sources)].flatMap((n) => evidence[n - 1] ?? []);
+    if (!clean || support.length === 0 || !figuresAreSupported(clean, question, support)) continue;
+    const markers = support.map((bundle) => {
+      if (!cited.includes(bundle)) cited.push(bundle);
+      return `[${cited.indexOf(bundle) + 1}]`;
+    });
+    sentences.push(`${clean} ${markers.join("")}`);
+  }
+  if (sentences.length === 0) return unknown(model);
+
+  const citations: Citation[] = cited.map(({ proposition }) => ({ ...proposition.evidence, propositionId: proposition.id }));
+  return { text: sentences.join(" "), basis: draft.basis, citations, model };
+}
+
+/** Citations are attached from `sources`; a number the model also typed into the prose would be in the wrong numbering. */
+const stripMarkers = (text: string) =>
+  text
+    .replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Digits only: "25", "12.50" and "40,000" are figures, "two" is not, so a count the model made itself is not policed. */
+export function figuresIn(text: string): Set<number> {
+  return new Set([...text.matchAll(/\d+(?:,\d{3})*(?:\.\d+)?/g)].map(([n]) => Number(n.replaceAll(",", ""))));
+}
+
+function figuresAreSupported(sentence: string, question: string, support: EvidenceBundle[]): boolean {
+  const known = figuresIn(
+    [question, ...support.flatMap(({ proposition, meeting, lines }) => [proposition.text, meeting.title, meeting.heldAt, ...lines.flatMap((l) => [l.text, l.time])])].join(" "),
+  );
+  return [...figuresIn(sentence)].every((n) => known.has(n));
 }

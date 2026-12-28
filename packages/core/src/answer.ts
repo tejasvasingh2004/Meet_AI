@@ -6,6 +6,7 @@
  */
 
 import { z } from "zod";
+import { Meeting } from "./meeting.ts";
 import { Id } from "./primitives.ts";
 import { Evidence, Proposition } from "./proposition.ts";
 import { TranscriptLine } from "./transcript.ts";
@@ -19,15 +20,21 @@ export const Citation = Evidence.extend({ propositionId: Id });
 export type Citation = z.infer<typeof Citation>;
 
 export const Answer = z.object({
+  /** Carries `[n]` after each statement: the 1-based position in `citations` of what supports it. */
   text: z.string().min(1),
   basis: AnswerBasis,
+  /** In order of first use. Empty only when `basis` is `unknown`. */
   citations: z.array(Citation),
+  /** The model that wrote it, as the proxy reported it. Null when none was asked, because nothing was found to answer from. */
+  model: z.string().min(1).nullable(),
 });
 export type Answer = z.infer<typeof Answer>;
 
 /** A proposition together with its source lines, hydrated — what the answering step reads and what the UI expands. */
 export const EvidenceBundle = z.object({
   proposition: Proposition,
+  /** Enough to say which meeting it was without a second lookup. */
+  meeting: Meeting.pick({ id: true, title: true, heldAt: true }),
   lines: z.array(TranscriptLine),
 });
 export type EvidenceBundle = z.infer<typeof EvidenceBundle>;
