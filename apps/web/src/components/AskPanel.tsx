@@ -5,7 +5,7 @@ import { ask } from "../api.ts";
 import { AnswerCard } from "./AnswerCard.tsx";
 import { Button, Problem } from "./ui.tsx";
 
-const EXAMPLES = ["What will the remote control cost?", "Which features were dropped, and why?", "What should the marketing expert do next?"];
+const EXAMPLES = ["Why was teletext left out?", "What annoys people about the remotes they own?", "How much will the remote sell for?"];
 
 type Props = {
   project: Id;
