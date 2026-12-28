@@ -61,7 +61,7 @@ function deps(extract: (r: ExtractionRequest) => ExtractedProposition[]): Pipeli
     version: "v1",
     async extract(request) {
       requests.push(request);
-      return { propositions: extract(request), usage: USAGE };
+      return { propositions: extract(request), producedBy: "model-a/v1", usage: USAGE };
     },
   };
   return {
@@ -132,6 +132,30 @@ describe("processMeeting", () => {
     expect(requests.map((r) => r.window.index)).toEqual([1, 2]);
     expect(job).toMatchObject({ status: "completed", attempts: 2, error: null });
     expect(claims.size).toBe(3);
+  });
+
+  test("a window that held nothing worth keeping counts as done, and is not asked again", async () => {
+    await processMeeting(
+      deps((r) => {
+        if (r.window.index === 2) throw new Error("no_tool_call");
+        return [];
+      }),
+      "j1",
+    );
+    requests = [];
+    await processMeeting(deps((r) => [claimFor(r)]), "j1");
+    expect(requests.map((r) => r.window.index)).toEqual([2]);
+  });
+
+  test("starts over when the transcript is now cut into a different number of windows", async () => {
+    job = { ...job, status: "failed", progress: { done: 2, total: 9 } };
+    await processMeeting(deps((r) => [claimFor(r)]), "j1");
+    expect(requests.map((r) => r.window.index)).toEqual([0, 1, 2]);
+  });
+
+  test("records on every claim which model produced it", async () => {
+    await processMeeting(deps((r) => [claimFor(r)]), "j1");
+    expect(new Set([...claims.values()].map((p) => p.extractorVersion))).toEqual(new Set(["model-a/v1"]));
   });
 
   test("asks a window a second time before giving up on it", async () => {

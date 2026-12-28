@@ -48,14 +48,21 @@ export type ExtractionUsage = z.infer<typeof ExtractionUsage>;
 
 export const ExtractionResult = z.object({
   propositions: z.array(ExtractedProposition),
+  /**
+   * What produced them: `<model>/<Extractor.version>`, stored on every claim as
+   * `extractorVersion`. Reported per result, not per extractor, because the
+   * proxy decides which model answers and may fall back to another one halfway
+   * through a meeting.
+   */
+  producedBy: z.string().min(1),
   usage: ExtractionUsage,
 });
 export type ExtractionResult = z.infer<typeof ExtractionResult>;
 
 /**
  * The extractor as ingestion sees it. `version` identifies the prompt + tool
- * set + model so persisted propositions record what produced them
- * (`Proposition.extractorVersion`).
+ * set; which model ran them is known only afterwards, so each result says so
+ * (`ExtractionResult.producedBy`).
  */
 export interface Extractor {
   readonly version: string;

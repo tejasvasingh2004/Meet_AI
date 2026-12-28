@@ -15,29 +15,31 @@ import {
   type ExtractionResult,
   type Extractor,
 } from "@meetai/core";
-import type { QwenProxyClient } from "@meetai/proxy/client";
+import { QwenProxyError, type QwenProxyClient } from "@meetai/proxy/client";
 import type { ChatChunk, ChatCompletion, ChatMessage, Mode, ToolCall, ToolChoice } from "@meetai/proxy/types";
 import { EXTRACTION_PROMPT } from "./prompts/extraction.ts";
 import { toProxyTool } from "./tools/define.ts";
 import { extractionTools, submitPropositionsTool } from "./tools/index.ts";
 import type { ToolRegistry } from "./tools/registry.ts";
 
-/** Bump when the prompt, the tool set, or the model changes in a way that alters output. Persisted on every proposition. */
-export const EXTRACTOR_VERSION = "qwen3.5-4b/extraction-v2/2026-09";
+/** Bump when the prompt or the tool set changes in a way that alters output. Persisted on every proposition, after the model's name. */
+export const EXTRACTOR_VERSION = "extraction-v2/2026-09";
 
 export type ExtractOptions = {
   /** Defaults to EXTRACTION_PROMPT; evals swap prompts per run. */
   systemPrompt?: string;
   /** Defaults to `extractionTools`; evals may A/B a tool set. */
   tools?: ToolRegistry;
+  /** Default `thinking`, which is what the evals run. */
   mode?: Mode;
   /** Mode for tools' own side calls (reference resolution). Default `fast`. */
   resolverMode?: Mode;
   stream?: boolean;
   /**
-   * `required` forces a grammar-constrained tool call every turn but the proxy
-   * disables thinking on that path; `auto` lets `mode` reason but the model
-   * may answer in prose, which `runToolsUntil` reports as `no_tool_call`.
+   * Default `auto`, which is what the evals run: `mode` decides whether the
+   * model reasons first, at the price of a submission that is occasionally
+   * unreadable (see `submitWithoutTools`). `required` forces a tool call every
+   * turn, but the proxy disables thinking on that path.
    */
   toolChoice?: ToolChoice;
   /** One hop per distinct reference + one per distinct date expression + submit. */
@@ -48,6 +50,41 @@ export type ExtractOptions = {
 
 /** `ExtractionResult` plus the raw conversation, for evals and debugging. */
 export type ExtractionTrace = ExtractionResult & { completion: ChatCompletion; messages: ChatMessage[] };
+
+/** The model finished its turn without a submission that can be read: prose instead of a call, or JSON that breaks the schema. */
+const UNREADABLE = new Set(["no_tool_call", "tool_call_invalid", "max_hops_exceeded"]);
+
+/**
+ * The second try for a window whose submission could not be read. The same
+ * request with the tools taken away, so the records come back as structured
+ * output, whose shape the proxy can guarantee where it cannot for a call the
+ * model writes itself. Asking the same way again would fail the same way:
+ * extraction runs at temperature 0.
+ */
+async function submitWithoutTools(client: QwenProxyClient, messages: ChatMessage[], mode: Mode) {
+  const { name, parameters } = toProxyTool(submitPropositionsTool).function;
+  return client.extract<unknown>(
+    [
+      ...messages,
+      {
+        role: "user",
+        content: `The tools are not available for this part. Reply with what you would have passed to ${name}, as JSON only: {"propositions": [{"text": "...", "type": "...", "speaker": "...", "confidence": 0.9}]}`,
+      },
+    ],
+    parameters!,
+    { mode },
+  );
+}
+
+/** What the window alone does not say: which meeting this is, who is in it, and how much of it the model is looking at. */
+function contextHeader({ meeting, window }: ExtractionRequest): string {
+  return [
+    `Meeting: ${meeting.title}`,
+    `Date: ${meeting.heldAt}`,
+    `Participants: ${meeting.participants.join(", ")}`,
+    `Part ${window.index + 1} of ${window.total}`,
+  ].join("\n");
+}
 
 export async function extractPropositions(
   client: QwenProxyClient,
@@ -61,33 +98,34 @@ export async function extractPropositions(
 
   const messages: ChatMessage[] = [
     { role: "system", content: options.systemPrompt ?? EXTRACTION_PROMPT },
-    { role: "user", content: formatTranscript(request.window.lines) },
+    { role: "user", content: `${contextHeader(request)}\n\n${formatTranscript(request.window.lines)}` },
   ];
   const handlers = tools.handlers(
     { client, transcript: [...request.preceding, ...request.window.lines], resolverMode: options.resolverMode ?? "fast" },
     (name) => void (toolCalls[name] = (toolCalls[name] ?? 0) + 1),
   );
 
-  const { value, completion, messages: transcript, hops } = await client.runToolsUntil<unknown>(
-    messages,
-    [...tools.proxyTools(), toProxyTool(terminal)],
-    terminal.name,
-    handlers,
-    {
-      mode: options.mode,
+  const mode = options.mode ?? "thinking";
+  const { value, completion, messages: transcript, hops } = await client
+    .runToolsUntil<unknown>(messages, [...tools.proxyTools(), toProxyTool(terminal)], terminal.name, handlers, {
+      mode,
       temperature: 0,
       maxHops: options.maxHops ?? 10,
       stream: options.stream,
-      toolChoice: options.toolChoice,
+      toolChoice: options.toolChoice ?? "auto",
       onChunk: options.onChunk,
       onToolCall: options.onToolCall,
-    },
-  );
+    })
+    .catch(async (error: unknown) => {
+      if (!(error instanceof QwenProxyError && UNREADABLE.has(error.code))) throw error;
+      return { ...(await submitWithoutTools(client, messages, mode)), messages, hops: 1 };
+    });
 
   const { propositions } = terminal.parameters.parse(value);
   const usage = completion.usage;
   return {
     propositions,
+    producedBy: `${completion.model}/${EXTRACTOR_VERSION}`,
     usage: {
       hops,
       toolCalls,
@@ -106,8 +144,8 @@ export function createExtractor(client: QwenProxyClient, options: ExtractOptions
   return {
     version: EXTRACTOR_VERSION,
     async extract(request) {
-      const { propositions, usage } = await extractPropositions(client, request, options);
-      return { propositions, usage };
+      const { propositions, producedBy, usage } = await extractPropositions(client, request, options);
+      return { propositions, producedBy, usage };
     },
   };
 }

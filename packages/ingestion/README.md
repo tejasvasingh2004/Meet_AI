@@ -44,8 +44,8 @@ line numbers.
 
 Claims are saved after every window, not at the end: a one-hour meeting is
 many minutes of GPU time, and a crash in window 20 must not cost the first 19.
-A retried job skips windows that already hold claims from the same extractor
-version, and saving a window replaces it, so a retry cannot duplicate anything.
+Running the same job again continues after the last finished window, and saving
+a window replaces it, so a retry cannot duplicate anything.
 A window gets two attempts; then the job stops as `failed`, with the stage and
 window it failed in, and `processMeeting` returns rather than throws.
 

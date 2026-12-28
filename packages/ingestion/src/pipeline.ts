@@ -6,9 +6,9 @@
  * Each step is a `JobStage`; the job record is updated as each begins, so a
  * failure says where it failed. Extraction dominates — minutes against
  * milliseconds — so claims are saved as each window finishes rather than at
- * the end: `progress` counts windows really done, and a retry resumes at the
- * first window that has no claims from this extractor version instead of
- * paying for the finished ones again.
+ * the end. Windows are taken in order and `progress` counts the ones really
+ * done, so running the same job again, after a failure or a restart, continues
+ * at the next window instead of paying for the finished ones twice.
  *
  * Collaborators arrive as an object so the composition root chooses them.
  * Nothing is returned or thrown for a job that fails: the job record is the
@@ -51,7 +51,7 @@ export async function processMeeting(deps: PipelineDeps, jobId: Id): Promise<voi
   if (!job) throw new Error(`job ${jobId} does not exist`);
 
   const enter = (stage: JobStage) => jobs.update(jobId, { stage });
-  await jobs.update(jobId, { status: "processing", stage: "parse", progress: null, error: null, attempts: job.attempts + 1 });
+  await jobs.update(jobId, { status: "processing", stage: "parse", error: null, attempts: job.attempts + 1 });
 
   try {
     const meeting = await meetings.get(job.meetingId);
@@ -62,34 +62,29 @@ export async function processMeeting(deps: PipelineDeps, jobId: Id): Promise<voi
     await enter("window");
     const windows = windowBySpeakingTime(lines, { targetSeconds: deps.windowSeconds });
 
-    const finished = new Set(
-      (await propositions.listByMeeting(meeting.id))
-        .filter((p) => p.extractorVersion === deps.extractor.version)
-        .map((p) => p.windowIndex),
-    );
-    let done = 0;
-    await jobs.update(jobId, { stage: "extract", progress: { done, total: windows.length } });
-    for (const window of windows) {
-      if (!finished.has(window.index)) {
-        const { propositions: claims } = await extractWithRetry(deps.extractor, {
-          meeting: { title: meeting.title, heldAt: meeting.heldAt, participants: meeting.participants },
-          window,
-          preceding: lines.slice(0, window.lines[0]!.index),
-        });
-        const extractedAt = new Date().toISOString();
-        await propositions.saveMany(
-          claims.map((claim) => ({
-            ...claim,
-            meetingId: meeting.id,
-            windowIndex: window.index,
-            evidence: { meetingId: meeting.id, lineIndexes: linkEvidence(claim, window.lines) },
-            extractorVersion: deps.extractor.version,
-            extractedAt,
-          })),
-        );
-      }
-      done += 1;
-      await jobs.update(jobId, { progress: { done, total: windows.length } });
+    // The same transcript is always cut the same way. A different total means
+    // the window size changed in between, so the old count says nothing.
+    const total = windows.length;
+    const resumeAt = job.progress?.total === total ? job.progress.done : 0;
+    await jobs.update(jobId, { stage: "extract", progress: { done: resumeAt, total } });
+    for (const window of windows.slice(resumeAt)) {
+      const { propositions: claims, producedBy } = await extractWithRetry(deps.extractor, {
+        meeting: { title: meeting.title, heldAt: meeting.heldAt, participants: meeting.participants },
+        window,
+        preceding: lines.slice(0, window.lines[0]!.index),
+      });
+      const extractedAt = new Date().toISOString();
+      await propositions.saveMany(
+        claims.map((claim) => ({
+          ...claim,
+          meetingId: meeting.id,
+          windowIndex: window.index,
+          evidence: { meetingId: meeting.id, lineIndexes: linkEvidence(claim, window.lines) },
+          extractorVersion: producedBy,
+          extractedAt,
+        })),
+      );
+      await jobs.update(jobId, { progress: { done: window.index + 1, total } });
     }
 
     await enter("persist");
