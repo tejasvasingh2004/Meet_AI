@@ -5,7 +5,7 @@
  *   bun apps/api/demo/convert-ami.ts <path to extracted ami_public_manual_1.6.2>
  *
  * Writes `apps/api/demo/meetings/<observation>.txt` for each meeting in
- * MEETINGS below. The output is checked in, so this only needs re-running to
+ * SAMPLES (samples.ts). The output is checked in, so this only needs re-running to
  * change the selection or the conversion; the corpus itself is not.
  *
  * What the conversion does, so the attribution can state it exactly:
@@ -17,25 +17,15 @@
  * - lines are ordered by start time across all four speakers;
  * - speakers are named by their scenario role, not their participant id;
  * - AMI records each meeting's date and elapsed time but not its start time,
- *   so the clock is an assumed start (MEETINGS[].start) plus elapsed time.
+ *   so the clock is an assumed start (SAMPLES[].start) plus elapsed time.
  *
  * Source: AMI Meeting Corpus, https://groups.inf.ed.ac.uk/ami/ — CC BY 4.0.
  */
 
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { formatTranscriptLine, parseTranscript, type TranscriptLine } from "@meetai/core";
-
-type MeetingSpec = { observation: string; title: string; date: string; start: string };
-
-/** ES2002 is one design team's four-meeting series: kickoff, functional, conceptual and detailed design. */
-export const MEETINGS: MeetingSpec[] = [
-  { observation: "ES2002a", title: "Remote control design — kickoff", date: "2004-12-13", start: "09:00" },
-  { observation: "ES2002b", title: "Remote control design — functional design", date: "2004-12-13", start: "10:00" },
-  { observation: "ES2002c", title: "Remote control design — conceptual design", date: "2004-12-13", start: "11:00" },
-  { observation: "ES2002d", title: "Remote control design — detailed design", date: "2004-12-13", start: "13:00" },
-];
+import { SAMPLES, transcriptPath, type SampleSpec } from "./samples.ts";
 
 const ROLE_NAMES: Record<string, string> = {
   PM: "Project Manager",
@@ -124,10 +114,10 @@ function clock(start: string, elapsedS: number): string {
   return `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-export function convertMeeting(dir: string, spec: MeetingSpec): TranscriptLine[] {
-  const speakers = readSpeakers(dir, spec.observation);
+export function convertMeeting(dir: string, spec: SampleSpec): TranscriptLine[] {
+  const speakers = readSpeakers(dir, spec.id);
   const segments = [...speakers]
-    .flatMap(([agent, speaker]) => readSegments(dir, spec.observation, agent, speaker))
+    .flatMap(([agent, speaker]) => readSegments(dir, spec.id, agent, speaker))
     .sort((a, b) => a.start - b.start || a.end - b.end);
 
   const merged: Segment[] = [];
@@ -142,7 +132,7 @@ export function convertMeeting(dir: string, spec: MeetingSpec): TranscriptLine[]
   return merged.map((seg, index) => ({
     index,
     speaker: seg.speaker,
-    date: spec.date,
+    date: spec.heldAt,
     time: clock(spec.start, seg.start),
     text: seg.text,
   }));
@@ -154,17 +144,15 @@ if (import.meta.main) {
     console.error("usage: bun apps/api/demo/convert-ami.ts <extracted ami_public_manual dir>");
     process.exit(1);
   }
-  const outDir = join(fileURLToPath(new URL(".", import.meta.url)), "meetings");
-  mkdirSync(outDir, { recursive: true });
-  for (const spec of MEETINGS) {
+  for (const spec of SAMPLES) {
     const lines = convertMeeting(dir, spec);
     const text = lines.map(formatTranscriptLine).join("\n") + "\n";
     // Round-trip through the one parser: what we write must be what ingestion reads.
     const { lines: parsed, rejected } = parseTranscript(text);
     if (rejected.length || parsed.length !== lines.length) {
-      throw new Error(`${spec.observation}: ${rejected.length} lines failed to re-parse`);
+      throw new Error(`${spec.id}: ${rejected.length} lines failed to re-parse`);
     }
-    writeFileSync(join(outDir, `${spec.observation}.txt`), text);
-    console.log(`${spec.observation}: ${lines.length} lines, ${new Set(lines.map((l) => l.speaker)).size} speakers`);
+    writeFileSync(transcriptPath(spec.id), text);
+    console.log(`${spec.id}: ${lines.length} lines, ${new Set(lines.map((l) => l.speaker)).size} speakers`);
   }
 }
