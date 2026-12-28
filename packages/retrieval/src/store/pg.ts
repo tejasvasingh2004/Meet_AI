@@ -116,6 +116,9 @@ const CREATE_INDEXES = [
   "CREATE INDEX IF NOT EXISTS retrieval_postings_id_idx ON retrieval_postings (id)",
 ];
 
+/** Arbitrary but fixed: whoever holds it is preparing this schema. */
+const SCHEMA_LOCK = 7_201_103;
+
 const DROP_ALL = "DROP TABLE IF EXISTS retrieval_postings, retrieval_propositions, retrieval_index_meta CASCADE";
 
 // --- writes -----------------------------------------------------------------
@@ -501,6 +504,9 @@ interface SchemaOptions {
  * so a failed check leaves nothing half-built.
  */
 async function prepareSchema(tx: SqlExecutor, { model, dimensions, reset, target }: SchemaOptions): Promise<void> {
+  // IF NOT EXISTS does not make DDL safe to run twice at once: two processes
+  // starting together would collide in the system catalogs.
+  await tx.query("SELECT pg_advisory_xact_lock($1::bigint)", [SCHEMA_LOCK]);
   await tx.query("CREATE EXTENSION IF NOT EXISTS vector");
   if (reset) await tx.query(DROP_ALL);
   await tx.query(CREATE_META);

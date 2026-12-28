@@ -21,7 +21,11 @@ import { SQL } from "bun";
 
 /** Runs statements. Inside a transaction this is all there is. */
 export interface SqlExecutor {
-  /** `$1`-style placeholders. One statement per call: the extended protocol allows no more. */
+  /**
+   * `$1`-style placeholders. One statement per call: the extended protocol
+   * allows no more. An array is sent as a Postgres array, so its placeholder
+   * needs the cast (`$1::text[]`).
+   */
   query<T>(text: string, params?: readonly unknown[]): Promise<T[]>;
 }
 
@@ -30,6 +34,17 @@ export interface SqlClient extends SqlExecutor {
   transaction<T>(fn: (tx: SqlExecutor) => Promise<T>): Promise<T>;
   /** Idempotent. */
   close(): Promise<void>;
+}
+
+/**
+ * A JS array as Postgres' own array text, `{"a","b"}`, for a `$1::text[]` style
+ * placeholder. `Bun.sql` sends a bare array parameter as `a,b`, which the
+ * server rejects as a malformed array literal; quoting every element also keeps
+ * commas, braces and quotes inside a value from being read as syntax.
+ */
+export function arrayLiteral(values: readonly unknown[]): string {
+  const element = (v: unknown) => (v === null || v === undefined ? "NULL" : `"${String(v).replace(/(["\\])/g, "\\$1")}"`);
+  return `{${values.map(element).join(",")}}`;
 }
 
 /**
@@ -42,7 +57,10 @@ export function openBunSql(url: string): SqlClient {
 
   const executor = (conn: SQL): SqlExecutor => ({
     async query<T>(text: string, params: readonly unknown[] = []): Promise<T[]> {
-      return await conn.unsafe<T[]>(text, [...params]);
+      return await conn.unsafe<T[]>(
+        text,
+        params.map((p) => (Array.isArray(p) ? arrayLiteral(p) : p)),
+      );
     },
   });
 

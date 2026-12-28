@@ -14,6 +14,7 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { openIndex } from "../src/store/pg.ts";
+import { arrayLiteral } from "../src/store/sql.ts";
 import type { IndexMetadata, IndexRecord, IndexSearch, VectorIndex } from "../src/store/types.ts";
 import type { Vector } from "../src/vectors.ts";
 
@@ -22,6 +23,20 @@ const URL_ = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
 const noServer = URL_ === undefined;
 /** Non-null once `noServer` has gated the suite. */
 const url = (): string => URL_!;
+
+/**
+ * What `promise` rejected with. Used instead of `expect(promise).rejects`, which
+ * waits by running the event loop synchronously and so never sees the reply a
+ * `Bun.sql` query is waiting for: the test hangs (Bun 1.3.14 on Windows).
+ */
+async function rejection(promise: Promise<unknown>): Promise<string> {
+  try {
+    await promise;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  throw new Error("expected a rejection");
+}
 
 const MODEL = "test-model";
 const DIMENSIONS = 4;
@@ -84,10 +99,18 @@ describe.skipIf(noServer)("openIndex", () => {
     }
   });
 
+  test("several processes may open it at the same moment", async () => {
+    await (await openIndex({ url: url(), model: MODEL, dimensions: DIMENSIONS, reset: true })).close();
+    const opened = await Promise.all(
+      Array.from({ length: 5 }, () => openIndex({ url: url(), model: MODEL, dimensions: DIMENSIONS })),
+    );
+    await Promise.all(opened.map((index) => index.close()));
+  });
+
   test("rejects a width HNSW cannot index", async () => {
-    await expect(openIndex({ url: url(), model: MODEL, dimensions: 0 })).rejects.toThrow(/dimensions/);
-    await expect(openIndex({ url: url(), model: MODEL, dimensions: 2001 })).rejects.toThrow(/2000/);
-    await expect(openIndex({ url: url(), model: MODEL, dimensions: 1.5 })).rejects.toThrow(/dimensions/);
+    expect(await rejection(openIndex({ url: url(), model: MODEL, dimensions: 0 }))).toMatch(/dimensions/);
+    expect(await rejection(openIndex({ url: url(), model: MODEL, dimensions: 2001 }))).toMatch(/2000/);
+    expect(await rejection(openIndex({ url: url(), model: MODEL, dimensions: 1.5 }))).toMatch(/dimensions/);
   });
 
   test(
@@ -97,8 +120,8 @@ describe.skipIf(noServer)("openIndex", () => {
       await first.upsert([rec("a", "tejasva owns report", e1)]);
       await first.close();
 
-      await expect(openIndex({ url: url(), model: "m2", dimensions: 4 })).rejects.toThrow(/"m1".*"m2".*reset: true/s);
-      await expect(openIndex({ url: url(), model: "m1", dimensions: 8 })).rejects.toThrow(/4 dimensions.*8 dimensions/s);
+      expect(await rejection(openIndex({ url: url(), model: "m2", dimensions: 4 }))).toMatch(/"m1".*"m2".*reset: true/s);
+      expect(await rejection(openIndex({ url: url(), model: "m1", dimensions: 8 }))).toMatch(/4 dimensions.*8 dimensions/s);
 
       // The failed opens closed their connections: the same shape opens again, data intact.
       const again = await openIndex({ url: url(), model: "m1", dimensions: 4 });
@@ -108,7 +131,7 @@ describe.skipIf(noServer)("openIndex", () => {
       await again.close();
 
       // clear() kept the meta row: the shape is still enforced.
-      await expect(openIndex({ url: url(), model: "m2", dimensions: 4 })).rejects.toThrow(/reset: true/);
+      expect(await rejection(openIndex({ url: url(), model: "m2", dimensions: 4 }))).toMatch(/reset: true/);
 
       const reset = await openIndex({ url: url(), model: "m2", dimensions: 8, reset: true });
       expect(await reset.count()).toBe(0);
@@ -117,7 +140,7 @@ describe.skipIf(noServer)("openIndex", () => {
       await reset.close();
 
       // And the new shape is what is now enforced.
-      await expect(openIndex({ url: url(), model: "m1", dimensions: 4 })).rejects.toThrow(/"m2".*"m1"/s);
+      expect(await rejection(openIndex({ url: url(), model: "m1", dimensions: 4 }))).toMatch(/"m2".*"m1"/s);
     },
     { timeout: 60_000 },
   );
@@ -168,14 +191,14 @@ describe.skipIf(noServer)("PgVectorIndex", () => {
     });
 
     test("rejects a vector of the wrong width before writing anything", async () => {
-      await expect(index.upsert([rec("ok", "fine", e1), rec("bad", "short", [1, 0, 0])])).rejects.toThrow(
+      expect(await rejection(index.upsert([rec("ok", "fine", e1), rec("bad", "short", [1, 0, 0])]))).toMatch(
         /record bad has a 3-dimensional vector; the index is 4-dimensional/,
       );
       expect(await index.count()).toBe(0);
     });
 
     test("rejects an extractedAt that is not an ISO timestamp", async () => {
-      await expect(index.upsert([rec("a", "fine", e1, { extractedAt: "yesterday" })])).rejects.toThrow(/extractedAt/);
+      expect(await rejection(index.upsert([rec("a", "fine", e1, { extractedAt: "yesterday" })]))).toMatch(/extractedAt/);
       expect(await index.count()).toBe(0);
     });
   });
@@ -460,6 +483,29 @@ describe.skipIf(noServer)("PgVectorIndex", () => {
     });
   });
 
+  describe("array parameters", () => {
+    // Every value here means something inside a Postgres array literal.
+    const awkward = ["plain", "a,b", 'say "hi"', "back\\slash", "{braces}", "NULL", " padded ", ""];
+
+    test("ids survive getMany and remove whatever they contain", async () => {
+      const named = awkward.filter((id) => id !== "");
+      await index.upsert(named.map((id) => rec(id, "deadline", e1)));
+      expect((await index.getMany(named)).map((r) => r?.id)).toEqual(named);
+      expect(await index.remove(["a,b", "{braces}"])).toBe(2);
+      expect(await index.count()).toBe(named.length - 2);
+    });
+
+    test("filters match the exact value and nothing it could be split into", async () => {
+      await index.upsert(awkward.map((speaker, i) => rec(`r${i}`, "deadline", e1, { speaker, meetingId: `m,${i}` })));
+      for (const [i, speaker] of awkward.entries()) {
+        const hits = await index.search(query({ mode: "hybrid", text: "deadline", filters: { speakers: [speaker] } }));
+        expect(ids(hits)).toEqual([`r${i}`]);
+      }
+      const scoped = await index.search(query({ mode: "keyword", text: "deadline", filters: { meetingIds: ["m,1", "m,3"] } }));
+      expect(ids(scoped)).toEqual(["r1", "r3"]);
+    });
+  });
+
   describe("ordering", () => {
     test("ties break on id, deterministically, in every mode", async () => {
       await index.upsert([rec("c", "deadline", e1), rec("a", "deadline", e1), rec("b", "deadline", e1)]);
@@ -479,12 +525,12 @@ describe.skipIf(noServer)("PgVectorIndex", () => {
 
   describe("query validation", () => {
     test("rejects a query vector of the wrong width", async () => {
-      await expect(index.search(query({ mode: "vector", vector: [1, 0] }))).rejects.toThrow(/2-dimensional/);
+      expect(await rejection(index.search(query({ mode: "vector", vector: [1, 0] })))).toMatch(/2-dimensional/);
     });
 
     test("rejects a limit that is not a positive integer", async () => {
-      await expect(index.search(query({ mode: "vector", limit: 0 }))).rejects.toThrow(/limit/);
-      await expect(index.search(query({ mode: "vector", limit: 2.5 }))).rejects.toThrow(/limit/);
+      expect(await rejection(index.search(query({ mode: "vector", limit: 0 })))).toMatch(/limit/);
+      expect(await rejection(index.search(query({ mode: "vector", limit: 2.5 })))).toMatch(/limit/);
     });
   });
 });
@@ -514,4 +560,9 @@ describe.skipIf(noServer)("round trip", () => {
     },
     { timeout: 30_000 },
   );
+});
+
+test("arrayLiteral quotes every element, so no value is read as syntax", () => {
+  expect(arrayLiteral([])).toBe("{}");
+  expect(arrayLiteral(["a", "b,c", 'd"e', "f\\g", "NULL", null])).toBe('{"a","b,c","d\\"e","f\\\\g","NULL",NULL}');
 });
