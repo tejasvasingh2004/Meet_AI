@@ -13,6 +13,7 @@ database, no vector index, no HTTP server, no file system.
 src/
   extraction.ts        extractPropositions(): prompt + window + registry + terminal → ExtractionResult
   answering.ts         createAnswerer(): evidence → Answer, with every citation and figure checked in code
+  figures.ts           the numbers in a text, in digits and in words
   prompts/             every prompt string, one file each; exported as @meetai/ai/prompts
   tools/
     define.ts          defineTool / defineTerminalTool / toProxyTool (zod → proxy Tool JSON)

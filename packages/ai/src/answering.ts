@@ -9,9 +9,9 @@
  * on, and a sentence survives only if
  *
  * - at least one number it names is evidence it was really given, and
- * - every figure in it appears in that evidence or in the question. A wrong
- *   price with a genuine citation beside it is the most convincing mistake a
- *   small model makes, and the cheapest to catch.
+ * - every figure in it appears in that evidence, in digits or in words, or in
+ *   the question. A wrong price with a genuine citation beside it is the most
+ *   convincing mistake a small model makes, and the cheapest to catch.
  *
  * If nothing survives, the answer is `unknown`. With no evidence at all the
  * model is not asked: there is nothing it could say that would be allowed.
@@ -20,6 +20,7 @@
 import { z } from "zod";
 import { AnswerBasis, type Answer, type Answerer, type Citation, type EvidenceBundle } from "@meetai/core";
 import type { QwenProxyClient } from "@meetai/proxy/client";
+import { figuresIn, spokenFiguresIn } from "./figures.ts";
 import { ANSWERING_PROMPT } from "./prompts/answering.ts";
 
 /** Bump when the prompt or the checks change in a way that alters output. */
@@ -102,14 +103,12 @@ const stripMarkers = (text: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** Digits only: "25", "12.50" and "40,000" are figures, "two" is not, so a count the model made itself is not policed. */
-export function figuresIn(text: string): Set<number> {
-  return new Set([...text.matchAll(/\d+(?:,\d{3})*(?:\.\d+)?/g)].map(([n]) => Number(n.replaceAll(",", ""))));
-}
-
+/** Only digits are held against the sentence: a "two" may be a count the model made itself. */
 function figuresAreSupported(sentence: string, question: string, support: EvidenceBundle[]): boolean {
-  const known = figuresIn(
-    [question, ...support.flatMap(({ proposition, meeting, lines }) => [proposition.text, meeting.title, meeting.heldAt, ...lines.flatMap((l) => [l.text, l.time])])].join(" "),
-  );
-  return [...figuresIn(sentence)].every((n) => known.has(n));
+  const said = [
+    question,
+    ...support.flatMap(({ proposition, meeting, lines }) => [proposition.text, meeting.title, meeting.heldAt, ...lines.flatMap((l) => [l.text, l.time])]),
+  ].join("\n");
+  const known = figuresIn(said).union(spokenFiguresIn(said));
+  return figuresIn(sentence).isSubsetOf(known);
 }

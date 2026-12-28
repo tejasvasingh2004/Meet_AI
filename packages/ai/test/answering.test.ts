@@ -7,7 +7,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import type { AnswerBasis, EvidenceBundle, TranscriptLine } from "@meetai/core";
 import type { ChatMessage } from "@meetai/proxy/types";
-import { createAnswerer, figuresIn, formatEvidence } from "../src/answering.ts";
+import { createAnswerer, formatEvidence } from "../src/answering.ts";
+import { figuresIn, spokenFiguresIn } from "../src/figures.ts";
 
 const line = (index: number, speaker: string, text: string): TranscriptLine => ({ index, speaker, date: "2026-01-05", time: "10:04", text });
 
@@ -86,6 +87,13 @@ describe("createAnswerer", () => {
     }
   });
 
+  test("accepts a figure that was said in words", async () => {
+    const spoken = [bundle("m1.w0.p0", "The selling price is twenty-five Euros.", [line(7, "Ana", "so we sell it for twenty five Euro, make fifty million")])];
+    const answerTo = async (text: string) => (await answererSaying(fact({ text, sources: [1] })).answer("Price?", spoken)).basis;
+    expect(await answerTo("It sells for 25 Euro, to make 50 million.")).toBe("fact");
+    expect(await answerTo("It sells for 35 Euro.")).toBe("unknown");
+  });
+
   test("replaces markers the model typed itself", async () => {
     const answer = await answererSaying(fact({ text: "It costs 12.50 Euro [2] to make [1, 2].", sources: [2] })).answer("Cost?", EVIDENCE);
     expect(answer.text).toBe("It costs 12.50 Euro to make. [1]");
@@ -114,4 +122,18 @@ describe("createAnswerer", () => {
 test("figuresIn reads digits as numbers", () => {
   expect(figuresIn("from 40,000 to 1,250,000.50, version 2, two tries")).toEqual(new Set([40000, 1250000.5, 2]));
   expect(figuresIn("in 2004, 13 people")).toEqual(new Set([2004, 13]));
+});
+
+test.each([
+  ["twenty five Euro", [25]],
+  ["Twenty-five, not thirty", [25, 30]],
+  ["fifteen to thirty five", [15, 35]],
+  ["not more than twelve fifty", [12, 50, 12.5]],
+  ["we're at sixteen point eight", [16, 8, 16.8, 0.8]],
+  ["point five Euro to play with", [5, 0.5]],
+  ["fifty million", [50, 50_000_000]],
+  ["one hundred and fifty", [1, 100, 150, 50]],
+  ["someone won often", []],
+])("spokenFiguresIn(%p)", (text, figures) => {
+  expect([...spokenFiguresIn(text)].sort()).toEqual([...figures].sort());
 });
