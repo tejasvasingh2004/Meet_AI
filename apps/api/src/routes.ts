@@ -11,6 +11,7 @@ import { ask } from "./ask.ts";
 import type { Container } from "./container.ts";
 import { notImplemented } from "./errors.ts";
 import { deleteMeeting, getJob, listMeetings, meetingDetail, requireProject, retryJob, uploadMeeting } from "./meetings.ts";
+import { overview } from "./overview.ts";
 
 export type RouteRequest = {
   /** The path's `:name` segments. */
@@ -32,6 +33,7 @@ export const routes: Route[] = [
   { method: "GET", path: "/settings", handle: settings },
   { method: "POST", path: "/projects", handle: async (c, { body }) => c.projects.create(CreateProjectRequest.parse(body)) },
   { method: "GET", path: "/projects/:id", handle: (c, { params }) => requireProject(c, params.id!) },
+  { method: "GET", path: "/projects/:id/overview", handle: (c, { params }) => overview(c, params.id!) },
   { method: "GET", path: "/projects/:id/meetings", handle: (c, { params }) => listMeetings(c, params.id!) },
   { method: "POST", path: "/projects/:id/meetings", handle: (c, { params, body, visitor }) => uploadMeeting(c, params.id!, body, visitor) },
   { method: "GET", path: "/meetings/:id", handle: (c, { params }) => meetingDetail(c, params.id!) },

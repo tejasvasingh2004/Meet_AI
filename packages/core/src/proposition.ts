@@ -72,7 +72,10 @@ export const Proposition = ExtractedProposition.extend({
   /** Which extraction window produced it; useful for evals and for re-running one window. */
   windowIndex: z.number().int().nonnegative(),
   evidence: Evidence,
-  /** Identifies the prompt/model/tool set that produced the claim, so outputs from different versions are never compared blindly. */
+  /**
+   * Identifies the prompt/model/tool set that produced the claim, so outputs from different versions are never compared
+   * blindly. `counted` when there was no model: code read it off the transcript.
+   */
   extractorVersion: z.string().min(1),
   extractedAt: IsoDateTime,
 });

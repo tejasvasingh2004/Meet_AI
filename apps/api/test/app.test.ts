@@ -11,9 +11,11 @@ import {
   AskResponse,
   MeetingDetailResponse,
   MeetingSummary,
+  OverviewResponse,
   SettingsResponse,
   UploadMeetingResponse,
   type EvidenceBundle,
+  type NewProposition,
   type Proposition,
   type SearchQuery,
 } from "@meetai/core";
@@ -229,6 +231,52 @@ describe("deleting a meeting", () => {
   });
 });
 
+describe("all meetings at once", () => {
+  /** A processed meeting whose claims came out of the model in another order than they were said. */
+  async function told(projectId: string, title: string, heldAt: string) {
+    const { meeting } = (await upload(projectId, { title, heldAt, transcript: "Ana [09:00 2026-09-01]: Okay.\nBen [09:05 2026-09-01]: We need three more servers for that.\nAna [09:10 2026-09-01]: Agreed, three." })).body as UploadMeetingResponse;
+    await container.runner.idle();
+    await container.propositions.deleteByMeeting(meeting.id);
+    const claim = (text: string, line: number): NewProposition => ({
+      text,
+      type: "requirement",
+      speaker: null,
+      confidence: 0.9,
+      meetingId: meeting.id,
+      windowIndex: 0,
+      evidence: { meetingId: meeting.id, lineIndexes: [line] },
+      extractorVersion: "test",
+      extractedAt: "2026-09-07T10:00:00Z",
+    });
+    await container.propositions.saveMany([claim(`${title}: agreed`, 2), claim(`${title}: three servers`, 1)]);
+    return meeting.id;
+  }
+
+  test("every claim with its words in the order they were said, and who spoke", async () => {
+    const projectId = await newProject();
+    const second = await told(projectId, "Second", "2026-09-02");
+    const first = await told(projectId, "First", "2026-09-01");
+    await told(await newProject(), "Somebody else's", "2026-09-01");
+
+    const { meetings, claims } = OverviewResponse.parse((await call("GET", `/api/projects/${projectId}/overview`)).body);
+    expect(claims.map((c) => [c.proposition.text, c.meeting.title, c.lines.map((l) => l.text)])).toEqual([
+      ["First: three servers", "First", ["We need three more servers for that."]],
+      ["First: agreed", "First", ["Agreed, three."]],
+      ["Second: three servers", "Second", ["We need three more servers for that."]],
+      ["Second: agreed", "Second", ["Agreed, three."]],
+    ]);
+    const facts = { times: { from: "09:00", to: "09:10" }, speakers: [{ name: "Ben", words: 7 }, { name: "Ana", words: 3 }] };
+    expect(meetings).toEqual([{ meetingId: first, ...facts }, { meetingId: second, ...facts }]);
+  });
+
+  test("a transcript without times has none, and an unknown project has nothing", async () => {
+    const projectId = await newProject();
+    await upload(projectId, { ...UPLOAD, transcript: "Ana: We ship on Friday.\nBen: Agreed." });
+    expect((await call("GET", `/api/projects/${projectId}/overview`)).body.meetings[0].times).toBeNull();
+    expect((await call("GET", "/api/projects/nope/overview")).status).toBe(404);
+  });
+});
+
 describe("asking", () => {
   test("returns the answer with the evidence it was given, down to the lines", async () => {
     const { projectId, meetingId } = await processed();
@@ -242,10 +290,35 @@ describe("asking", () => {
     expect(timing.searchMs).toBeGreaterThanOrEqual(0);
   });
 
-  test("never searches another project's meetings", async () => {
+  test("who was there is counted in the transcript, on top of what search finds", async () => {
+    const { projectId } = await processed();
+    const { evidence, hits } = AskResponse.parse((await call("POST", `/api/projects/${projectId}/ask`, { question: "How many people attended?" })).body);
+    expect([hits.length, evidence.length]).toEqual([1, 2]);
+    const { proposition, lines } = evidence[1]!;
+    expect(proposition.text).toBe(
+      "2 people took part and spoke in this meeting: Ravi (60% of the words), Asha (40% of the words). It went from 10:00 to 10:01, which is 1 minute.",
+    );
+    expect(proposition.extractorVersion).toBe("counted");
+    expect(lines.map((l) => l.speaker)).toEqual(["Asha", "Ravi"]);
+  });
+
+  test("a question for all of a kind gets all of them, and search is not asked", async () => {
+    const { projectId } = await processed();
+    const { evidence, hits } = (await call("POST", `/api/projects/${projectId}/ask`, { question: "What was decided?" })).body as AskResponse;
+    expect(evidence.map((e) => [e.proposition.type, e.lines.length])).toEqual([["decision", 1]]);
+    expect([hits, index.queries]).toEqual([[], []]);
+
+    // There are no blockers, but perhaps something was said that amounts to one.
+    await call("POST", `/api/projects/${projectId}/ask`, { question: "Any blockers?" });
+    expect(index.queries.map((q) => q.text)).toEqual(["Any blockers?"]);
+  });
+
+  test("never looks at another project's meetings, however the evidence is found", async () => {
     const [mine, theirs] = [await processed(), await processed()];
-    const { evidence } = (await call("POST", `/api/projects/${mine.projectId}/ask`, { question: "When?" })).body as AskResponse;
-    expect(evidence.map((e) => e.meeting.id)).toEqual([mine.meetingId]);
+    for (const question of ["When do we ship?", "Who was there?", "What was decided?"]) {
+      const { evidence } = (await call("POST", `/api/projects/${mine.projectId}/ask`, { question })).body as AskResponse;
+      expect([...new Set(evidence.map((e) => e.meeting.id))]).toEqual([mine.meetingId]);
+    }
 
     // Their meeting, asked for through my project.
     const sneaky = await call("POST", `/api/projects/${mine.projectId}/ask`, { question: "When?", meetingId: theirs.meetingId });
@@ -264,7 +337,7 @@ describe("asking", () => {
   test("a claim that was deleted after it was found is left out", async () => {
     const { projectId, meetingId } = await processed();
     await container.propositions.deleteByMeeting(meetingId);
-    const { evidence, hits } = (await call("POST", `/api/projects/${projectId}/ask`, { question: "When?" })).body;
+    const { evidence, hits } = (await call("POST", `/api/projects/${projectId}/ask`, { question: "When do we ship?" })).body;
     expect([evidence, hits]).toEqual([[], []]);
   });
 

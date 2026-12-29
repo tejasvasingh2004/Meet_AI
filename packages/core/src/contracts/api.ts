@@ -12,6 +12,7 @@
  *   GET    /settings                                              → SettingsResponse
  *   POST   /projects                      CreateProjectRequest    → Project
  *   GET    /projects/:id                                          → Project
+ *   GET    /projects/:id/overview                                 → OverviewResponse
  *   GET    /projects/:id/meetings                                 → MeetingSummary[]
  *   POST   /projects/:id/meetings         UploadMeetingRequest    → UploadMeetingResponse
  *   GET    /meetings/:id                                          → MeetingDetailResponse
@@ -32,7 +33,7 @@
 import { z } from "zod";
 import { Answer, EvidenceBundle } from "../answer.ts";
 import { Meeting, ProcessingJob } from "../meeting.ts";
-import { Id, IsoDate } from "../primitives.ts";
+import { ClockTime, Id, IsoDate } from "../primitives.ts";
 import { NewProject } from "../project.ts";
 import { Proposition, PropositionType } from "../proposition.ts";
 import { TranscriptLine } from "../transcript.ts";
@@ -56,6 +57,24 @@ export const MeetingSummary = z.object({
   claimCounts: z.partialRecord(PropositionType, z.number().int().positive()),
 });
 export type MeetingSummary = z.infer<typeof MeetingSummary>;
+
+/** What a transcript tells about its meeting by itself. Counted, so there is no model that could get it wrong. */
+export const MeetingFacts = z.object({
+  meetingId: Id,
+  /** The first stamp and the last. Null when all are the same: the transcript came without times. */
+  times: z.object({ from: ClockTime, to: ClockTime }).nullable(),
+  /** Everybody who spoke, whoever said most first. */
+  speakers: z.array(z.object({ name: z.string().min(1), words: z.number().int().nonnegative() })),
+});
+export type MeetingFacts = z.infer<typeof MeetingFacts>;
+
+/** All meetings of a project at once, oldest first: what the pages about more than one meeting are made of. */
+export const OverviewResponse = z.object({
+  meetings: z.array(MeetingFacts),
+  /** Every claim with the words it came from, in the order they were said. */
+  claims: z.array(EvidenceBundle),
+});
+export type OverviewResponse = z.infer<typeof OverviewResponse>;
 
 export const CreateProjectRequest = NewProject;
 export type CreateProjectRequest = z.infer<typeof CreateProjectRequest>;
@@ -93,7 +112,12 @@ export const AskResponse = z.object({
   answer: Answer,
   /** Every bundle the answer was allowed to cite, so the UI can expand any citation without a second call. */
   evidence: z.array(EvidenceBundle),
-  /** How search ranked that evidence, and which leg found each piece. */
+  /**
+   * How search ranked that evidence, and which leg found each piece:
+   * `hits[i]` is about `evidence[i]`. Evidence past the end was not searched
+   * for. "What are the action items?" is given all of them, and "Who was
+   * there?" what can be counted in the transcript.
+   */
   hits: z.array(SearchHit),
   /** Measured on the server for this request. */
   timing: z.object({ searchMs: z.number().nonnegative(), answerMs: z.number().nonnegative() }),
