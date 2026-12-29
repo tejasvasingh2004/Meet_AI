@@ -131,8 +131,9 @@ that came before it were invisible to the API in exactly the same way.
 
 ### Unit 5 — Frontend (`apps/web`)
 
-**Responsible for:** the pages: upload and meeting view with processing
-state, Q&A with expandable citations, the commitment ledger, "what changed".
+**Responsible for:** the pages: a dashboard and timeline over all meetings,
+upload and meeting view with processing state, Q&A with expandable citations,
+the commitment ledger, "what changed".
 
 **Must not:** import anything from `packages/` except `@meetai/core`
 type-only; call the proxy; call `fetch` outside `src/api.ts`.

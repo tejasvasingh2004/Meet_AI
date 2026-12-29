@@ -9,10 +9,12 @@ turns into a distributed monolith.
 
 ## What it does
 
-Questions and meetings on the left, one meeting on the right. An answer is
-shown with its receipts: the claim each statement rests on and the words that
-were said. Following one marks those lines in the transcript, and the answer
-stays where it is. On a narrow screen the two sides take turns.
+Questions and meetings on the left. On the right one meeting, or all of them
+together: a dashboard, a timeline, and a page for each kind of claim. Every mark
+on the dashboard is a link to its place in a transcript. An answer is shown with
+its receipts: the claim each statement rests on and the words that were said.
+Following one marks those lines in the transcript, and the answer stays where it
+is. On a narrow screen the two sides take turns.
 
 ## Layout
 
@@ -22,14 +24,16 @@ src/
   place.ts        every view as an address, down to single transcript lines
   navigation.tsx  the same, tied to the browser
   ownProject.ts   the visitor's own project, remembered in their browser
-  text.ts         records into words: groups of claims, dates, citations
+  text.ts         records into words: groups of claims, dates, citations, quotes
+  figures.ts      the arithmetic behind the dashboard
   App.tsx         the frame
-  components/     ask box, answers, meeting list, meeting, transcript, paste form
-test/             the pure parts: addresses and wording
+  components/     ask box, answers, meeting list, dashboard, timeline, meeting,
+                  transcript, paste form
+test/             the pure parts: addresses, wording and arithmetic
 ```
 
 React, Vite, Tailwind and TanStack Query, as the product spec suggests. There
-is no router library: there are four kinds of address.
+is no router library: there are five kinds of address.
 
 ## Running
 
@@ -52,8 +56,9 @@ bun run --filter @meetai/web build   # into dist/, which the API then serves its
 
 ## Not built yet
 
-The commitments ledger, the timeline and "what changed". Their endpoints answer
-501 until project memory derives something.
+The commitments ledger and "what changed". Their endpoints answer 501 until
+project memory derives something. The timeline page lists claims in the order
+they were said; it cannot tell yet which one replaced which.
 
 ## What this app must not do
 

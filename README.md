@@ -45,7 +45,8 @@ built. What works today is everything around it, and you can try it.
 
 Four meetings of one design team go in. Out come their decisions, requirements,
 owners and risks, each with the words that were said, and a question gets an
-answer in which every sentence links to its place in the transcript.
+answer in which every sentence links to its place in the transcript. The start
+page shows all four together: what came up, where in which meeting, and who spoke.
 
 ```bash
 bun install
@@ -165,7 +166,7 @@ Under active development. Where each part stands:
 | `packages/ingestion` — formats, windowing, processing job | Working; a job continues after a restart |
 | `packages/retrieval` — embeddings, index, search | Working: BM25 and vectors fused in Postgres, and measured |
 | `packages/memory` — persistence, state, contradictions | Meetings, jobs and claims are stored. Entities, states and contradictions are not derived yet |
-| `apps/api`, `apps/web` | Working: meetings, transcripts, questions with citations |
+| `apps/api`, `apps/web` | Working: a dashboard and timeline over all meetings, transcripts, questions with citations |
 
 Known issues are tracked in [`docs/audit.md`](docs/audit.md) rather than left
 implicit — including a demonstrated case of the ambiguity resolver inventing a

@@ -16,7 +16,9 @@ src/
   app.ts         request → response: /api goes to the routes, the rest is the web app
   routes.ts      one entry per endpoint in @meetai/core/src/contracts/api.ts; thin handlers
   meetings.ts    adding, reading and deleting meetings; retrying a job
+  overview.ts    all meetings of a project at once, and what can be counted without a model
   ask.ts         question → search → evidence → answer
+  wanted.ts      recognises questions that ask for all of something, which are not searched for
   seed.ts        puts the sample meetings into the database, if they are not there
   jobs.ts        runs processing jobs one at a time, in the background
   limits.ts      how much one visitor, and all of them together, may ask of the model
