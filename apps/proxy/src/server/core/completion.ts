@@ -249,7 +249,7 @@ export async function runChatCompletion(
   }
 
   if (req.response_format && req.response_format.type !== 'text' && toolCalls.length === 0) {
-    let check = validateStructuredOutput(turn.content, req.response_format, ajv);
+    let check = validateStructuredOutput(turn.content, req.response_format, ajv, turn.doneReason !== 'length');
     // Streaming already put the content on the wire, and an SSE chunk cannot be
     // unsent, so a retry would contradict what the client read. OpenAI relies on
     // the grammar alone here too and never re-generates.
@@ -263,7 +263,7 @@ export async function runChatCompletion(
         ],
         CONSTRAINED_RETRY_MODE,
       );
-      check = validateStructuredOutput(turn.content, req.response_format, ajv);
+      check = validateStructuredOutput(turn.content, req.response_format, ajv, turn.doneReason !== 'length');
       if (!check.ok) {
         throw new ProxyError(
           502,

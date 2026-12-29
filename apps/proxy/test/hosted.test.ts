@@ -157,6 +157,18 @@ describe('a hosted model', () => {
     });
   });
 
+  test('may forget its last bracket, but an answer that was cut off is not taken for a whole one', async () => {
+    const forgetful = provider(says({ content: '{"price": 25' }));
+    const { value } = await (await proxyOver([forgetful.url])).client.extract(QUESTION, SCHEMA);
+    expect(value).toEqual({ price: 25 });
+    expect(forgetful.sent).toHaveLength(1);
+
+    const cutOff = provider(says({ content: '{"price": 25' }, 'length'));
+    const { code } = await failure((await proxyOver([cutOff.url])).client.extract(QUESTION, SCHEMA));
+    expect(code).toBe('structured_output_invalid');
+    expect(cutOff.sent).toHaveLength(2);
+  });
+
   test('is not sent an effort nobody configured', async () => {
     const { url, sent } = provider(says({ content: 'About 25 Euro.' }));
     const { client } = await proxyOver([url]);

@@ -222,7 +222,7 @@ Rules are evaluated in order; the first match wins (`meetiq.router.rule` / `x-me
 
 `response_format: {type:"json_schema", json_schema:{schema}}` sends the schema as Ollama's `format`; the result is parsed, validated with ajv, retried once, then rejected with **502 `structured_output_invalid`**. Structured requests default to fast (router rule 2).
 
-**Some Ollama versions ignore `format` when `think` is false.** 0.31.1 does, for `qwen3.5:4b`: the model answers unconstrained, typically with the JSON inside a code fence. With `think` true the grammar is applied once the reasoning ends. So a fenced but valid answer is unwrapped and returned as plain JSON, and the retry always runs in thinking mode, where the grammar is real. `meetiq.mode_used` reports the mode that produced the answer. Say what shape you want in the prompt as well: it is what makes the fast first attempt succeed.
+**Some Ollama versions ignore `format` when `think` is false.** 0.31.1 does, for `qwen3.5:4b`: the model answers unconstrained, typically with the JSON inside a code fence. With `think` true the grammar is applied once the reasoning ends. So a fenced but valid answer is unwrapped and returned as plain JSON, one that only lacks brackets at its end gets them (unless `max_tokens` cut it off), and the retry always runs in thinking mode, where the grammar is real. `meetiq.mode_used` reports the mode that produced the answer. Say what shape you want in the prompt as well: it is what makes the fast first attempt succeed.
 
 ### Streaming
 
