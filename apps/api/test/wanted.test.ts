@@ -17,11 +17,11 @@ const MEETINGS = [meeting("a", "Remote control design — kickoff"), meeting("b"
 function wanted(question: string): string | null {
   const found = whatIsWanted(question, MEETINGS);
   if (!found) return null;
-  const what = [...found.types, ...(found.facts ? ["facts"] : [])].join(" ");
+  const what = [...found.kinds.flatMap(({ types }) => types), ...(found.facts ? ["facts"] : [])].join(" ");
   return found.meetings.length === MEETINGS.length ? what : `${what} in ${found.meetings.map((m) => m.id).join(" ")}`;
 }
 
-const TODO = "action_item commitment ownership";
+const TODO = "action_item commitment";
 
 describe("questions that ask for all of something", () => {
   test.each([
@@ -30,13 +30,16 @@ describe("questions that ask for all of something", () => {
     ["Who spoke the most?", "facts"],
     ["How long was the meeting?", "facts"],
     ["What did they decide?", "decision"],
+    ["How many decisions were made?", "decision"],
     ["action items", TODO],
     ["What do we still have to do?", TODO],
     ["Any follow-ups?", TODO],
-    ["Who does what?", "ownership action_item commitment"],
-    ["Are there any blockers?", "blocker risk"],
+    ["Who does what?", "ownership"],
+    ["Are there any blockers?", "blocker"],
+    ["What are the problems?", "blocker risk"],
     ["What is not decided yet?", "open_question"],
-    ["Who decided?", "decision facts"],
+    ["When are the deadlines?", "deadline"],
+    ["Who attended and what was decided?", "decision facts"],
   ])("%s", (question, expected) => {
     expect(wanted(question)).toBe(expected);
   });

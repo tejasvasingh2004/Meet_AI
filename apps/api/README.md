@@ -19,6 +19,7 @@ src/
   overview.ts    all meetings of a project at once, and what can be counted without a model
   ask.ts         question → search → evidence → answer
   wanted.ts      recognises questions that ask for all of something, which are not searched for
+  listing.ts     answers them from the stored claims, without a model
   seed.ts        puts the sample meetings into the database, if they are not there
   jobs.ts        runs processing jobs one at a time, in the background
   limits.ts      how much one visitor, and all of them together, may ask of the model

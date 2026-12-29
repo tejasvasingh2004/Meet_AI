@@ -302,9 +302,11 @@ describe("asking", () => {
     expect(lines.map((l) => l.speaker)).toEqual(["Asha", "Ravi"]);
   });
 
-  test("a question for all of a kind gets all of them, and search is not asked", async () => {
+  test("a question for all of a kind is answered from the claims, and neither search nor the model is asked", async () => {
     const { projectId } = await processed();
-    const { evidence, hits } = (await call("POST", `/api/projects/${projectId}/ask`, { question: "What was decided?" })).body as AskResponse;
+    const { answer, evidence, hits } = (await call("POST", `/api/projects/${projectId}/ask`, { question: "What was decided?" })).body as AskResponse;
+    expect(answer.text).toStartWith("1 decision was recorded:\n");
+    expect(answer.model).toBeNull();
     expect(evidence.map((e) => [e.proposition.type, e.lines.length])).toEqual([["decision", 1]]);
     expect([hits, index.queries]).toEqual([[], []]);
 

@@ -25,7 +25,7 @@ export const Answer = z.object({
   basis: AnswerBasis,
   /** In order of first use. Empty only when `basis` is `unknown`. */
   citations: z.array(Citation),
-  /** The model that wrote it, as the proxy reported it. Null when none was asked, because nothing was found to answer from. */
+  /** The model that wrote it, as the proxy reported it. Null when none was asked: nothing was found to answer from, or the answer is a list of claims as they are. */
   model: z.string().min(1).nullable(),
 });
 export type Answer = z.infer<typeof Answer>;

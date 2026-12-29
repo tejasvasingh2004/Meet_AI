@@ -25,7 +25,8 @@ export function AnswerCard({ project, question, response }: { project: Id; quest
   const bundleOf = new Map(evidence.map((bundle) => [bundle.proposition.id, bundle]));
   const cited = answer.citations.map((citation) => bundleOf.get(citation.propositionId)!);
   const basis = BASIS[answer.basis];
-  // Given everything of a kind, the answer can only name the most important. The rest is a click away.
+  // An answer names a few of a kind. The rest is a click away.
+  const isList = answer.model === null && cited.length > 0;
   const listed = hits.length > 0 ? [] : [...new Set(evidence.filter((e) => !isCounted(e)).map((e) => GROUP_OF[e.proposition.type]))];
 
   return (
@@ -33,7 +34,7 @@ export function AnswerCard({ project, question, response }: { project: Id; quest
       <h2 className="text-soft">{question}</h2>
       <p className="mt-1.5 text-lg leading-relaxed">
         {splitAnswer(answer.text).map(({ text, cites }, i) => (
-          <span key={i}>
+          <span key={i} className={isList ? "mb-1.5 block whitespace-pre-line" : undefined}>
             {text}
             {cites.map((n) => (
               <PlaceLink
@@ -75,9 +76,9 @@ export function AnswerCard({ project, question, response }: { project: Id; quest
       <details className="mt-4 text-sm text-soft">
         <summary className="cursor-pointer">
           {listed.length > 0 ? "Looked up" : "Searched"} in {formatMs(timing.searchMs)}
-          {answer.model ? `, answered in ${formatMs(timing.answerMs)} by ${answer.model}` : ", found nothing to answer from"}
+          {answer.model ? `, answered in ${formatMs(timing.answerMs)} by ${answer.model}` : isList ? ", without a model" : ", found nothing to answer from"}
         </summary>
-        {evidence.length > 0 && (
+        {evidence.length > 0 && !isList && (
           <>
             <p className="mt-2">
               The model was given {count(evidence.length, "passage", "passages")}
