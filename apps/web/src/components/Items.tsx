@@ -2,7 +2,8 @@
 
 import type { Proposition, TranscriptLine } from "@meetai/core";
 import { PlaceLink } from "../navigation.tsx";
-import { GROUP_NAMES, GROUP_OF, GROUPS, hasTimes } from "../text.ts";
+import type { Place } from "../place.ts";
+import { excerpt, GROUP_NAMES, GROUP_OF, GROUPS, hasTimes } from "../text.ts";
 import type { MeetingPlace } from "./MeetingPane.tsx";
 import { toneOf } from "./ui.tsx";
 
@@ -21,23 +22,30 @@ export function Items({ place, lines, claims, running }: Props) {
       </h3>
       <ul className="mt-1">
         {groups.get(name)!.map((claim) => (
-          <Item key={claim.id} place={place} claim={claim} quotes={claim.evidence.lineIndexes.map((i) => lines[i]!)} timed={timed} />
+          <Item
+            key={claim.id}
+            to={{ ...place, view: "transcript", lines: claim.evidence.lineIndexes }}
+            claim={claim}
+            quotes={claim.evidence.lineIndexes.map((i) => lines[i]!)}
+            timed={timed}
+          />
         ))}
       </ul>
     </section>
   ));
 }
 
-function Item({ place, claim, quotes, timed }: { place: MeetingPlace; claim: Proposition; quotes: TranscriptLine[]; timed: boolean }) {
+/** A claim, what was said, and the way to where it was said. */
+export function Item({ to, claim, quotes, timed }: { to: Place; claim: Proposition; quotes: TranscriptLine[]; timed: boolean }) {
   return (
     <li className="relative -mx-3 border-b border-rule px-3 py-3 last:border-0 hover:bg-carbon-wash">
-      <PlaceLink to={{ ...place, view: "transcript", lines: claim.evidence.lineIndexes }} className="font-medium after:absolute after:inset-0">
+      <PlaceLink to={to} className="font-medium after:absolute after:inset-0">
         {claim.text}
       </PlaceLink>
       {quotes.map((line) => (
         <blockquote key={line.index} className="mt-1 max-w-[70ch] text-soft">
           {timed && <time className="mr-2 font-mono text-sm text-carbon">{line.time}</time>}
-          {line.speaker}: “{line.text}”
+          {line.speaker}: “{excerpt(line.text, claim.text)}”
         </blockquote>
       ))}
     </li>

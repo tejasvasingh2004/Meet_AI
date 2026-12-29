@@ -1,15 +1,16 @@
 /**
- * The frame: questions and meetings on the left, one meeting on the right, so
- * that following a citation never takes the answer off the screen. On a narrow
- * screen the two take turns.
+ * The frame: questions and meetings on the left, and on the right one meeting
+ * or all of them together, so that following a citation never takes the answer
+ * off the screen. On a narrow screen the two take turns.
  */
 
-import { useQuery } from "@tanstack/react-query";
-import type { Id, SettingsResponse } from "@meetai/core";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import type { Id, MeetingSummary, SettingsResponse } from "@meetai/core";
 import { getSettings, listMeetings } from "./api.ts";
 import { AskPanel } from "./components/AskPanel.tsx";
 import { MeetingList } from "./components/MeetingList.tsx";
 import { MeetingPane } from "./components/MeetingPane.tsx";
+import { ProjectPane } from "./components/ProjectPane.tsx";
 import { Loading, Problem } from "./components/ui.tsx";
 import { UploadForm } from "./components/UploadForm.tsx";
 import { isRunning } from "./components/JobStatus.tsx";
@@ -39,11 +40,10 @@ function Workspace({ settings }: { settings: SettingsResponse }) {
     enabled: project !== null,
     refetchInterval: ({ state }) => (state.data?.some((m) => isRunning(m.job)) ? 3000 : false),
   });
-  // With nothing chosen, a wide screen has room to show the first meeting anyway.
-  const openId = place.page === "meeting" ? place.meeting : place.page === "home" ? meetings.data?.[0]?.meeting.id : undefined;
+  // With nothing chosen, a wide screen has room for the dashboard.
+  const shown: Place = place.page === "home" && project ? { page: "project", project, view: "dashboard" } : place;
+  const openId = shown.page === "meeting" ? shown.meeting : null;
   const open = meetings.data?.find((m) => m.meeting.id === openId)?.meeting;
-  const shown: Place | null =
-    place.page === "meeting" ? place : project && openId ? { page: "meeting", project, meeting: openId, view: "items", lines: [] } : null;
 
   return (
     <div className="lg:grid lg:h-dvh lg:grid-cols-[25rem_minmax(0,1fr)]">
@@ -63,20 +63,36 @@ function Workspace({ settings }: { settings: SettingsResponse }) {
             examples={project === sample}
           />
         )}
-        {project && <MeetingList project={project} meetings={meetings} openId={openId} />}
+        {project && <MeetingList project={project} meetings={meetings} open={shown.page === "project" ? "all" : openId} />}
         {sample && project === sample && <Credits />}
       </div>
       <main className={`bg-paper lg:overflow-y-auto lg:border-l lg:border-rule ${place.page === "home" ? "max-lg:hidden" : "min-h-dvh"}`}>
-        {place.page === "new" ? (
-          <UploadForm settings={settings} />
-        ) : shown?.page === "meeting" ? (
-          <MeetingPane key={shown.meeting} place={shown} readOnly={shown.project === sample} />
-        ) : (
-          meetings.isSuccess && <Empty />
-        )}
+        <Pane shown={shown} settings={settings} meetings={meetings} />
       </main>
     </div>
   );
+}
+
+type PaneProps = { shown: Place; settings: SettingsResponse; meetings: UseQueryResult<MeetingSummary[]> };
+
+function Pane({ shown, settings, meetings }: PaneProps) {
+  switch (shown.page) {
+    case "new":
+      return <UploadForm settings={settings} />;
+    case "meeting":
+      return <MeetingPane key={shown.meeting} place={shown} readOnly={shown.project === settings.sampleProjectId} />;
+    case "project":
+      if (meetings.data?.length) return <ProjectPane key={shown.project} place={shown} meetings={meetings.data} />;
+      if (meetings.isSuccess) return <Empty />;
+      // On a wide screen the list on the left says it already.
+      return (
+        <div className="p-5 lg:hidden">
+          {meetings.isError ? <Problem error={meetings.error} retry={meetings.refetch} /> : <Loading what="the meetings" />}
+        </div>
+      );
+    case "home":
+      return <Empty />;
+  }
 }
 
 function ProjectTabs({ sample, own, project, pasting }: { sample: Id | null; own: Id | null; project: Id | null; pasting: boolean }) {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { TranscriptLine } from "@meetai/core";
-import { formatDate, formatMs, hasTimes, modelOf, splitAnswer, summarize } from "../src/text.ts";
+import { excerpt, formatDate, formatMs, hasTimes, modelOf, shortTitles, splitAnswer, summarize } from "../src/text.ts";
 
 describe("splitAnswer", () => {
   test("gives each statement its own citations", () => {
@@ -24,6 +24,34 @@ describe("summarize", () => {
     expect(summarize({ requirement: 1 })).toBe("1 item");
     expect(summarize({})).toBe("Nothing extracted");
   });
+});
+
+describe("excerpt", () => {
+  const talk =
+    "Um just want to tell you that you have three new requirements. Nobody uses teletext very much anymore. " +
+    "They also suggested that we only use the remote control to control the television, not the VCR or anything else. " +
+    "I think the worry is that it becomes too complex. So we are just gonna keep it simple. And the other thing was the slogan.";
+
+  test("finds the words a claim rests on, wherever they were said", () => {
+    const found = excerpt(talk, "The remote control will only be used for the television, not VCR or DVD devices.", 180);
+    expect(found).toBe(
+      "… They also suggested that we only use the remote control to control the television, not the VCR or anything else. I think the worry is that it becomes too complex. …",
+    );
+    expect(excerpt(talk, "There will be a slogan.", 60)).toBe("… And the other thing was the slogan.");
+  });
+  test("leaves a short quote whole, and never cuts inside a sentence", () => {
+    expect(excerpt("Yeah. Friday.", "They ship on Friday.")).toBe("Yeah. Friday.");
+    const endless = "and then ".repeat(60).trim();
+    expect(excerpt(endless, "Something else.")).toBe(endless);
+  });
+});
+
+test("titles lose the words they all begin with, but never all of them", () => {
+  expect(shortTitles(["Remote control design — kickoff", "Remote control design — detailed design"])).toEqual(["kickoff", "detailed design"]);
+  expect(shortTitles(["Budget", "Launch sync"])).toEqual(["Budget", "Launch sync"]);
+  expect(shortTitles(["Weekly sync", "Weekly sync two"])).toEqual(["sync", "sync two"]);
+  expect(shortTitles(["Weekly sync"])).toEqual(["Weekly sync"]);
+  expect(shortTitles([])).toEqual([]);
 });
 
 test("dates, durations and model names", () => {

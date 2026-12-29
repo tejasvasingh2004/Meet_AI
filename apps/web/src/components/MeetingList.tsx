@@ -5,7 +5,10 @@ import { formatDate, summarize } from "../text.ts";
 import { describeJob } from "./JobStatus.tsx";
 import { Loading, Problem } from "./ui.tsx";
 
-export function MeetingList({ project, meetings, openId }: { project: Id; meetings: UseQueryResult<MeetingSummary[]>; openId: Id | undefined }) {
+type Props = { project: Id; meetings: UseQueryResult<MeetingSummary[]>; /** What is on screen: one meeting, or all of them together. */ open: Id | "all" | null };
+
+export function MeetingList({ project, meetings, open }: Props) {
+  const row = "block rounded-md px-3 py-2 hover:bg-paper/60 lg:aria-[current]:bg-paper";
   return (
     <section aria-labelledby="meetings">
       <h2 id="meetings" className="font-bold">
@@ -17,12 +20,20 @@ export function MeetingList({ project, meetings, openId }: { project: Id; meetin
         {meetings.data?.length === 0 && <p className="text-soft">None yet.</p>}
       </div>
       <ul className="-mx-3 space-y-0.5">
+        {meetings.data && meetings.data.length > 0 && (
+          <li>
+            <PlaceLink to={{ page: "project", project, view: "dashboard" }} aria-current={open === "all" ? "true" : undefined} className={row}>
+              <span className="block font-medium">All meetings</span>
+              <span className="block text-sm text-soft">Dashboard, timeline, decisions, action items</span>
+            </PlaceLink>
+          </li>
+        )}
         {meetings.data?.map(({ meeting, job, claimCounts }) => (
           <li key={meeting.id}>
             <PlaceLink
               to={{ page: "meeting", project, meeting: meeting.id, view: "items", lines: [] }}
-              aria-current={meeting.id === openId ? "true" : undefined}
-              className="block rounded-md px-3 py-2 hover:bg-paper/60 lg:aria-[current]:bg-paper"
+              aria-current={meeting.id === open ? "true" : undefined}
+              className={row}
             >
               <span className="block font-medium">{meeting.title}</span>
               <span className="block text-sm text-soft">

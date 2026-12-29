@@ -5,8 +5,8 @@
 
 import type { AnswerBasis, AskResponse, EvidenceBundle, Id, SearchHit } from "@meetai/core";
 import { PlaceLink } from "../navigation.tsx";
-import type { Place } from "../place.ts";
-import { count, formatMs, splitAnswer } from "../text.ts";
+import { momentOf, type Place } from "../place.ts";
+import { count, excerpt, formatMs, GROUP_OF, GROUPS, splitAnswer } from "../text.ts";
 import { Kind } from "./ui.tsx";
 
 const BASIS: Record<AnswerBasis, string | null> = {
@@ -17,19 +17,16 @@ const BASIS: Record<AnswerBasis, string | null> = {
 };
 const VIA: Record<SearchHit["via"], string> = { hybrid: "same words and meaning", vector: "similar meaning", keyword: "same words" };
 
-const momentOf = (project: Id, { meeting, lines }: EvidenceBundle): Place => ({
-  page: "meeting",
-  project,
-  meeting: meeting.id,
-  view: "transcript",
-  lines: lines.map((line) => line.index),
-});
+/** Who spoke and for how long: read off the transcript, not extracted by a model. */
+const isCounted = ({ proposition }: EvidenceBundle) => proposition.extractorVersion === "counted";
 
 export function AnswerCard({ project, question, response }: { project: Id; question: string; response: AskResponse }) {
   const { answer, evidence, hits, timing } = response;
   const bundleOf = new Map(evidence.map((bundle) => [bundle.proposition.id, bundle]));
   const cited = answer.citations.map((citation) => bundleOf.get(citation.propositionId)!);
   const basis = BASIS[answer.basis];
+  // Given everything of a kind, the answer can only name the most important. The rest is a click away.
+  const listed = hits.length > 0 ? [] : [...new Set(evidence.filter((e) => !isCounted(e)).map((e) => GROUP_OF[e.proposition.type]))];
 
   return (
     <article>
@@ -61,21 +58,38 @@ export function AnswerCard({ project, question, response }: { project: Id; quest
         </ol>
       )}
 
+      {listed.length > 0 && (
+        <p className="mt-3">
+          All of them:{" "}
+          {listed.map((name, i) => (
+            <span key={name}>
+              {i > 0 && ", "}
+              <PlaceLink to={{ page: "project", project, view: name }} className="text-carbon hover:underline">
+                {GROUPS[name].title}
+              </PlaceLink>
+            </span>
+          ))}
+        </p>
+      )}
+
       <details className="mt-4 text-sm text-soft">
         <summary className="cursor-pointer">
-          Searched in {formatMs(timing.searchMs)}
+          {listed.length > 0 ? "Looked up" : "Searched"} in {formatMs(timing.searchMs)}
           {answer.model ? `, answered in ${formatMs(timing.answerMs)} by ${answer.model}` : ", found nothing to answer from"}
         </summary>
         {evidence.length > 0 && (
           <>
-            <p className="mt-2">The model was given {count(evidence.length, "passage", "passages")}, best match first:</p>
+            <p className="mt-2">
+              The model was given {count(evidence.length, "passage", "passages")}
+              {listed.length > 0 ? ", in the order they were said" : ", best match first"}:
+            </p>
             <ol className="mt-1 space-y-1.5">
               {evidence.map((bundle, i) => (
                 <li key={bundle.proposition.id}>
                   <PlaceLink to={momentOf(project, bundle)} className="text-carbon hover:underline">
                     {bundle.proposition.text}
-                  </PlaceLink>{" "}
-                  ({VIA[hits[i]!.via]})
+                  </PlaceLink>
+                  {hits[i] ? ` (${VIA[hits[i].via]})` : isCounted(bundle) && " (counted in the transcript)"}
                 </li>
               ))}
             </ol>
@@ -92,12 +106,12 @@ function Receipt({ n, bundle, to }: { n: number; bundle: EvidenceBundle; to: Pla
     <li className="receipt relative bg-paper px-4 pt-3 pb-6 hover:bg-carbon-wash">
       <div className="flex items-baseline gap-2">
         <span className="rounded-sm bg-marker px-1.5 font-mono text-sm">{n}</span>
-        <Kind type={proposition.type} />
+        {isCounted(bundle) ? <span className="text-sm font-semibold text-soft">Counted in the transcript</span> : <Kind type={proposition.type} />}
       </div>
       <p className="mt-1.5 font-medium">{proposition.text}</p>
       {lines.map((line) => (
         <blockquote key={line.index} className="mt-1.5 text-soft">
-          <span className="line-clamp-4">“{line.text}”</span>
+          <p>“{excerpt(line.text, proposition.text)}”</p>
           <footer className="text-sm">
             {line.speaker}, <time className="font-mono">{line.time}</time>
           </footer>

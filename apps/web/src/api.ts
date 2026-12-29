@@ -13,6 +13,7 @@ import type {
   Id,
   MeetingDetailResponse,
   MeetingSummary,
+  OverviewResponse,
   ProcessingJob,
   Project,
   SettingsResponse,
@@ -50,6 +51,7 @@ const at = (id: Id) => encodeURIComponent(id);
 
 export const getSettings = () => call<SettingsResponse>("GET", "/settings");
 export const createProject = (body: CreateProjectRequest) => call<Project>("POST", "/projects", body);
+export const getOverview = (projectId: Id) => call<OverviewResponse>("GET", `/projects/${at(projectId)}/overview`);
 export const listMeetings = (projectId: Id) => call<MeetingSummary[]>("GET", `/projects/${at(projectId)}/meetings`);
 export const uploadMeeting = (projectId: Id, body: UploadMeetingRequest) =>
   call<UploadMeetingResponse>("POST", `/projects/${at(projectId)}/meetings`, body);

@@ -24,6 +24,9 @@ export const GROUPS = {
 export type GroupName = keyof typeof GROUPS;
 export const GROUP_NAMES = Object.keys(GROUPS) as GroupName[];
 
+/** The ones with a tab of their own, and a place on the timeline. The others hold what a meeting was about, not what came out of it. */
+export const MAIN_GROUPS: GroupName[] = ["decisions", "actions", "blockers", "questions", "risks", "deadlines"];
+
 /** Every kind of claim belongs to one group; the type makes a missing one an error. */
 export const GROUP_OF: Record<PropositionType, GroupName> = {
   decision: "decisions",
@@ -41,7 +44,18 @@ export const GROUP_OF: Record<PropositionType, GroupName> = {
   status: "status",
 };
 
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Titles without the words that all of them begin with: "Weekly sync, budget" and "Weekly sync, launch" are "budget" and "launch". */
+export function shortTitles(titles: string[]): string[] {
+  const [first, ...others] = titles.map((title) => title.split(" "));
+  if (!first || others.length === 0) return titles;
+  let same = 0;
+  while (same < first.length - 1 && others.every((words) => same < words.length - 1 && words[same] === first[same])) same++;
+  return titles.map((title) => title.split(" ").slice(same).join(" "));
+}
 
 /** "3 decisions, 2 action items, 4 more". */
 export function summarize(counts: MeetingSummary["claimCounts"]): string {
@@ -66,6 +80,31 @@ export function splitAnswer(text: string): Array<{ text: string; cites: number[]
     if (statement || cites.length > 0) statements.push({ text: statement, cites });
   }
   return statements;
+}
+
+/** Words long enough to mean something. */
+const wordsIn = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu));
+
+/**
+ * The part of a long quote that a claim rests on: the sentence that shares most
+ * words with it, and as many around it as fit. People talk for minutes, and the
+ * words that count are seldom the first ones.
+ */
+export function excerpt(quote: string, claim: string, max = 220): string {
+  if (quote.length <= max) return quote;
+  const wanted = wordsIn(claim);
+  const sentences = quote.split(/(?<=[.?!])\s+/);
+  const shared = sentences.map((sentence) => wordsIn(sentence).intersection(wanted).size);
+  let from = shared.indexOf(Math.max(...shared));
+  let to = from + 1;
+  const length = (start: number, end: number) => sentences.slice(start, end).join(" ").length;
+  for (;;) {
+    const [before, after] = [from > 0 && length(from - 1, to) <= max, to < sentences.length && length(from, to + 1) <= max];
+    if (before && (!after || shared[from - 1]! > shared[to]!)) from--;
+    else if (after) to++;
+    else break;
+  }
+  return `${from > 0 ? "… " : ""}${sentences.slice(from, to).join(" ")}${to < sentences.length ? " …" : ""}`;
 }
 
 /** `2004-12-13` → `13 Dec 2004`. */

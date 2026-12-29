@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from "react";
-import { GROUP_OF, GROUPS, type Tone } from "../text.ts";
+import { capitalize, GROUP_OF, GROUPS, type Tone } from "../text.ts";
 import type { PropositionType } from "@meetai/core";
 
 const LOOK = {
@@ -39,6 +39,5 @@ export const toneOf = (type: PropositionType) => TONE[GROUPS[GROUP_OF[type]].ton
 
 /** What kind of claim it is, in words and colour. */
 export function Kind({ type }: { type: PropositionType }) {
-  const { one } = GROUPS[GROUP_OF[type]];
-  return <span className={`text-sm font-semibold ${toneOf(type)}`}>{one[0]!.toUpperCase() + one.slice(1)}</span>;
+  return <span className={`text-sm font-semibold ${toneOf(type)}`}>{capitalize(GROUPS[GROUP_OF[type]].one)}</span>;
 }
