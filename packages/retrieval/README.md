@@ -18,7 +18,7 @@ src/
     pg.ts              openIndex(): Postgres + pgvector. The schema, BM25, the hybrid query
     sql.ts             the one driver behind the SQL: Bun.sql
   embedders/
-    gemini.ts          GeminiEmbedder: for a deployment with no machine to run a model on
+    gemini.ts          GeminiEmbedder: for a deployment with no machine to run a model on. Indexing waits out its limit per minute
     question-cache.ts  QuestionCache: keeps the vectors of recent questions, so that asking twice finds the same
   embedder.ts          HttpEmbedder: a self-hosted service speaking POST /v1/embeddings (Ollama)
   indexer.ts           PropositionIndexer: claim text → vector, keyed by proposition id

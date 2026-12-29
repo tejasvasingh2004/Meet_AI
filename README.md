@@ -76,6 +76,10 @@ EMBEDDER=gemini
 GEMINI_API_KEY=...
 ```
 
+With a free Gemini key the first start takes a few minutes: the sample meetings
+have 202 claims to embed, the free tier takes 100 a minute, and the start waits
+for it. Later starts find them in the database.
+
 ### The meetings
 
 Four meetings (ES2002a–d) of the [AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/),

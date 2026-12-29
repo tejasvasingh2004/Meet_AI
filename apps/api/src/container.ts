@@ -64,7 +64,9 @@ export function assemble(parts: Parts): Container {
 export async function createContainer(): Promise<Container> {
   const config = loadConfig();
   const proxy = new QwenProxyClient({ baseUrl: config.proxyBaseUrl, apiKey: config.proxyApiKey });
-  const embedder = config.embedder.kind === "gemini" ? new GeminiEmbedder(config.embedder) : new HttpEmbedder(config.embedder);
+  const onWait = (ms: number) => console.log(`Gemini's limit per minute is reached; indexing goes on in ${Math.round(ms / 1000)} s`);
+  const embedder =
+    config.embedder.kind === "gemini" ? new GeminiEmbedder({ ...config.embedder, onWait }) : new HttpEmbedder(config.embedder);
   // The index is Postgres + pgvector at `DATABASE_URL`, in development too.
   // Opened here and nowhere else — everyone upstream only ever sees `Indexer`
   // and `Searcher`.

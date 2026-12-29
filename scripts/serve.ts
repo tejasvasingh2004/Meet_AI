@@ -21,8 +21,11 @@ export function settingsOf(app: "api" | "proxy"): Env {
   return { ...(existsSync(path) ? parseEnv(readFileSync(path, "utf8")) : {}), ...process.env };
 }
 
-/** Loading a model into memory for the first time is the slow part. */
-const START_TIMEOUT_MS = 180_000;
+/**
+ * What takes long is loading a model into memory for the first time, or embedding the samples with a free
+ * Gemini key, which can mean waiting for its limit per minute three times. Railway's health check allows as much.
+ */
+const START_TIMEOUT_MS = 300_000;
 /** A little longer than the proxy gives its own Ollama to stop. */
 const STOP_TIMEOUT_MS = 20_000;
 
