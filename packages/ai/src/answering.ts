@@ -24,22 +24,26 @@ import { figuresIn, spokenFiguresIn } from "./figures.ts";
 import { ANSWERING_PROMPT } from "./prompts/answering.ts";
 
 /** Bump when the prompt or the checks change in a way that alters output. */
-export const ANSWERER_VERSION = "answering-v2/2026-12";
+export const ANSWERER_VERSION = "answering-v3/2026-12";
 
 const UNKNOWN_TEXT = "The meetings don't answer that.";
 
 /** One very long utterance must not crowd out the other evidence. */
 const MAX_LINE_CHARS = 400;
 
-/** Four sentences take about 150. Without a limit, a model that repeats itself keeps somebody waiting for minutes. */
-const MAX_TOKENS = 400;
+/** Four sentences take about 150, a list of 30 requirements 450. Without a limit, a model that repeats itself keeps somebody waiting for minutes. */
+const MAX_TOKENS = 800;
 
-/** The basis is optional because a small model at times writes it into the sentence, or forgets it. */
+/**
+ * Little is required, because a small model at times forgets the basis, or
+ * writes it into the sentence, or after it as an entry of its own. An entry
+ * without text or sources is dropped below.
+ */
 const Draft = z.object({
   sentences: z.array(
     z.object({
-      sources: z.array(z.number().int()),
-      text: z.string(),
+      sources: z.array(z.number().int()).optional(),
+      text: z.string().optional(),
       basis: AnswerBasis.optional(),
     }),
   ),
@@ -88,7 +92,7 @@ function checkedAnswer(draft: z.infer<typeof Draft>, question: string, evidence:
 
   const cited: EvidenceBundle[] = [];
   const sentences: string[] = [];
-  for (const { text, sources } of draft.sentences) {
+  for (const { text = "", sources = [] } of draft.sentences) {
     const clean = stripMarkers(text);
     const support = [...new Set(sources)].flatMap((n) => evidence[n - 1] ?? []);
     if (!clean || support.length === 0 || !figuresAreSupported(clean, question, support)) continue;
@@ -109,7 +113,9 @@ const stripMarkers = (text: string) =>
   text
     .replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "")
     .replace(/\s+/g, " ")
-    .trim();
+    .trim()
+    // "It is red. sources [2]" has only the word left by now.
+    .replace(/([.!?]) \(?sources?[ :.,]*\)?$/i, "$1");
 
 /** Only digits are held against the sentence: a "two" may be a count the model made itself. */
 function figuresAreSupported(sentence: string, question: string, support: EvidenceBundle[]): boolean {

@@ -35,7 +35,7 @@ const PRICE = bundle("m1.w0.p0", "The selling price is 25 Euro.", [line(7, "Ana"
 const COST = bundle("m1.w0.p1", "Production cost is at most 12.50 Euro.", [line(9, "Ana", "not more than twelve fifty")]);
 const EVIDENCE = [PRICE, COST];
 
-type Draft = { basis?: AnswerBasis; sentences: Array<{ text: string; sources: number[]; basis?: AnswerBasis }> };
+type Draft = { basis?: AnswerBasis; sentences: Array<{ text?: string; sources?: number[]; basis?: AnswerBasis }> };
 let asked: ChatMessage[][];
 beforeEach(() => void (asked = []));
 
@@ -97,6 +97,10 @@ describe("createAnswerer", () => {
   test("replaces markers the model typed itself", async () => {
     const answer = await answererSaying(fact({ text: "It costs 12.50 Euro [2] to make [1, 2].", sources: [2] })).answer("Cost?", EVIDENCE);
     expect(answer.text).toBe("It costs 12.50 Euro to make. [1]");
+    const announced = await answererSaying(
+      fact({ text: "It costs 12.50 Euro. sources [2]", sources: [2] }, { text: "It has other sources.", sources: [2] }),
+    ).answer("Cost?", EVIDENCE);
+    expect(announced.text).toBe("It costs 12.50 Euro. [1] It has other sources. [1]");
   });
 
   test("an unknown answer carries no citations, whatever else the draft says", async () => {
@@ -108,6 +112,7 @@ describe("createAnswerer", () => {
     const price = { text: "It sells for 25 Euro.", sources: [1] };
     const basisOf = async (draft: Draft) => (await answererSaying(draft).answer("Price?", EVIDENCE)).basis;
     expect(await basisOf({ sentences: [{ ...price, basis: "estimate" }] })).toBe("estimate");
+    expect(await basisOf({ sentences: [price, { basis: "estimate" }] })).toBe("estimate");
     expect(await basisOf({ sentences: [price] })).toBe("inference");
     expect(await basisOf({ sentences: [] })).toBe("unknown");
   });
