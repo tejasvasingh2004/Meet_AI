@@ -1,6 +1,6 @@
 # Everything but the database in one container: the web app, the API that serves
 # it, and the proxy, which asks hosted models here because there is no GPU.
-# "Putting it online" in README.md lists the settings.
+# docs/deployment.md lists the settings.
 
 FROM oven/bun:1.3.14-slim AS web
 WORKDIR /app
